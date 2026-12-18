@@ -1,8 +1,10 @@
 # Personal photo exports
 
-## Photo placement and ISBI 2026
+## Photo placement, ACCV 2026 and ISBI 2026
 
-The About gallery contains `sun`, `england`, `cat` and `rome`. Conference photographs live on Publications: the three MICCAI photographs, `isbi-2026.webp`, and `talk.webp` (the Centrale Lyon invited talk, as identified by Yi Zhu).
+The About gallery contains `sun`, `england`, `cat` and `rome`. Conference photographs live on Publications: `accv-2026.webp`, the three MICCAI photographs, `isbi-2026.webp`, and `talk.webp` (the Centrale Lyon invited talk, as identified by Yi Zhu).
+
+`accv-2026.webp` is a full-frame 1500 × 2000 WebP export (quality 88) of the ACCV 2026 Osaka poster-session photograph supplied on 18 December 2026. Only orientation and encoding were normalized; the photograph and poster content were not retouched.
 
 `isbi-2026.webp` is a full-frame 1536 × 2048 WebP export (quality 88) of `微信图片_20261005195825_8_928.jpg`, supplied on 5 October 2026. Only orientation, dimensions and encoding were normalized; the photograph and poster content were not retouched.
 

@@ -243,6 +243,8 @@ body.dark .publication-winner .publication-number { color: #e3c27d; }
 .publication-authors strong { font-weight: 600; color: var(--ink); }
 .publication-summary { margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 1.85; }
 .publication-illustration-note { margin-top: 20px; color: var(--muted); font-size: 11px; }
+.paper-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 17px; }
+.paper-links .paper-link { margin-top: 0; }
 .paper-link { display: inline-flex; align-items: center; gap: 10px; margin-top: 17px; min-height: 36px; text-decoration: none; font-size: 11px; color: var(--green); }
 .paper-arrow { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 50%; font-size: 23px; transition: transform .25s, color .25s, background .25s; }
 .paper-link:hover .paper-arrow { color: var(--paper); background: var(--ink); transform: rotate(8deg); }

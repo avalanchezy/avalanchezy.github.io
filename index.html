@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=DM+Serif+Display:ital@0;1&family=Schoolbell&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Gaegu&family=Gowun+Dodum&family=Noto+Sans+SC:wght@400;500;600&family=Yomogi&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261005-spiruline">
+  <link rel="stylesheet" href="style.css?v=20261218-posters">
   <link rel="stylesheet" href="visitors.css?v=20260922-visitors">
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-MLKLDHKZEE"></script>
   <script>
@@ -19,9 +19,9 @@
     gtag('js', new Date());
     gtag('config', 'G-MLKLDHKZEE');
   </script>
-  <script src="translations.js?v=20261218-iclr-v2" defer></script>
-  <script src="locales/ja.js?v=20261218-iclr-v2" defer></script>
-  <script src="locales/ko.js?v=20261218-iclr-v2" defer></script>
+  <script src="translations.js?v=20261218-posters" defer></script>
+  <script src="locales/ja.js?v=20261218-posters" defer></script>
+  <script src="locales/ko.js?v=20261218-posters" defer></script>
   <script src="visitors-locales.js?v=20260922-visitors" defer></script>
   <script src="visitors.js?v=20260922-visitors" defer></script>
   <script src="script.js?v=20261005-conferences" defer></script>
@@ -252,9 +252,12 @@
         <article class="publication-item reveal" data-year="2026">
           <span class="publication-number" aria-hidden="true">02</span>
           <figure class="publication-figure"><a class="publication-preview" href="assets/publications/mappano3d.webp" target="_blank" rel="noopener noreferrer" aria-label="View concept illustration at full size (opens in a new tab)" data-i18n-aria="publicationPreviewAria"><img src="assets/publications/mappano3d.webp" alt="Concept illustration: reconstructed 3D streets aligned with a 2D road map." data-i18n-alt="paperMapPanoImageAlt" width="960" height="640" loading="lazy" decoding="async"><span class="publication-preview-caption"><span data-i18n="publicationPreviewLabel">Enlarge illustration</span><span aria-hidden="true">↗</span></span></a></figure>
-          <div class="publication-content"><div class="publication-meta"><span class="publication-venue" lang="en">ACCV 2026</span><span class="paper-topic" data-i18n="topicReconstruction">3D reconstruction</span></div><h3 lang="en">MapPano3D: Map-Guided Large-Scale Urban Reconstruction from Panoramic Videos</h3><p class="publication-authors" lang="en"><strong>Y Zhu</strong>, K Aizawa, S Valette, S Ikehata</p>
+          <div class="publication-content"><div class="publication-meta"><span class="publication-venue" lang="en">ACCV 2026</span><span class="presentation-badge" data-i18n="presentationPoster">Poster</span><span class="paper-topic" data-i18n="topicReconstruction">3D reconstruction</span></div><h3 lang="en">MapPano3D: Map-Guided Large-Scale Urban Reconstruction from Panoramic Videos</h3><p class="publication-authors" lang="en"><strong>Y Zhu</strong>, K Aizawa, S Valette, S Ikehata</p>
             <p class="publication-summary" data-i18n="paperMapPanoSummary">MapPano3D uses a 2D road map to bring local reconstructions from panoramic street videos into a coherent urban scene. Road topology and surface cues guide alignment, then the same transforms place buildings, trees and sidewalks—using pretrained models without additional training.</p>
-            <a class="paper-link" href="https://hal.science/view/index/docid/5774047" target="_blank" rel="noopener noreferrer" aria-label="Read paper: MapPano3D on HAL" data-i18n-aria="paperMapPanoAria"><span data-i18n="readPaper">Read paper</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
+            <div class="paper-links">
+              <a class="paper-link" href="https://hal.science/view/index/docid/5774047" target="_blank" rel="noopener noreferrer" aria-label="Read paper: MapPano3D on HAL" data-i18n-aria="paperMapPanoAria"><span data-i18n="readPaper">Read paper</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
+              <a class="paper-link" href="assets/posters/mappano3d-accv-2026-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View poster: MapPano3D at ACCV 2026 (PDF)" data-i18n-aria="paperMapPanoPosterAria"><span data-i18n="viewPoster">View poster</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </article>
         <article class="publication-item publication-winner reveal" data-year="2026">
@@ -267,7 +270,10 @@
             </div>
             <div class="publication-meta"><span class="publication-venue" lang="en">MICCAI 2026 · ODIN Challenge</span><span class="presentation-badge" data-i18n="presentationOral">Oral</span><span class="paper-topic" data-i18n="topicRegistration">Registration</span></div><h3 lang="en">Registration Teaches Registration: Transform-Derived Crown Guidance for Semi-Supervised CBCT--IOS Alignment</h3><p class="publication-authors" lang="en"><strong>Y Zhu</strong>, R Kechichian, R Richert, S Valette</p>
             <p class="publication-summary" data-i18n="paperRegistrationSummary">RTR matches dental CT volumes to detailed intraoral surface scans by turning a small set of known alignments into weak crown annotations and expanding training with unlabeled cases. Predicted crown regions guide geometric alignment, while learned ranking and consistency between the two jaws select the final transforms.</p>
-            <a class="paper-link" href="https://hal.science/view/index/docid/5732950" target="_blank" rel="noopener noreferrer" aria-label="Read paper: Registration Teaches Registration on HAL" data-i18n-aria="paperRegistrationAria"><span data-i18n="readPaper">Read paper</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
+            <div class="paper-links">
+              <a class="paper-link" href="https://hal.science/view/index/docid/5732950" target="_blank" rel="noopener noreferrer" aria-label="Read paper: Registration Teaches Registration on HAL" data-i18n-aria="paperRegistrationAria"><span data-i18n="readPaper">Read paper</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
+              <a class="paper-link" href="assets/posters/rtr-miccai-2026-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View poster: Registration Teaches Registration at MICCAI 2026 (PDF)" data-i18n-aria="paperRegistrationPosterAria"><span data-i18n="viewPoster">View poster</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </article>
         <article class="publication-item reveal" data-year="2026">
@@ -290,8 +296,15 @@
       <p class="publication-illustration-note" data-i18n="publicationIllustrationNote">AI-generated concept illustrations. Select an image to enlarge.</p>
       <section class="talks-section reveal" aria-labelledby="talks-title">
         <h3 id="talks-title" data-i18n="talksTitle">Conference moments &amp; talks</h3>
+        <section class="conference-album conference-album-single reveal" aria-labelledby="accv-title">
+          <div class="conference-heading"><h4 id="accv-title" data-i18n="accvTitle">ACCV 2026 moments</h4><p data-i18n="accvIntro">Presenting our MapPano3D poster at ACCV 2026 in Osaka.</p><a class="paper-link" href="assets/posters/mappano3d-accv-2026-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View poster: MapPano3D at ACCV 2026 (PDF)" data-i18n-aria="paperMapPanoPosterAria"><span data-i18n="viewPoster">View poster</span><span class="paper-arrow" aria-hidden="true">↗</span></a></div>
+          <figure class="photo-card conference-portrait">
+            <button class="photo-button" type="button" data-photo="accv" aria-haspopup="dialog" aria-labelledby="photo-accv-title" aria-describedby="photo-accv-caption"><img src="assets/photos/accv-2026.webp" alt="Yi Zhu discussing his MapPano3D poster with an attendee at ACCV 2026 in Osaka." data-i18n-alt="photoAccvAlt" loading="lazy" decoding="async" width="1500" height="2000"></button>
+            <figcaption><strong id="photo-accv-title" data-i18n="photoAccvTitle">At the poster</strong><span id="photo-accv-caption" data-i18n="photoAccvCaption">Walking through MapPano3D with visitors at ACCV 2026 in Osaka.</span></figcaption>
+          </figure>
+        </section>
         <section class="conference-album reveal" aria-labelledby="miccai-title">
-          <div class="conference-heading"><h4 id="miccai-title" data-i18n="miccaiTitle">MICCAI 2026 moments</h4><p data-i18n="miccaiIntro">A few frames from MICCAI 2026: ideas shared, an award moment, and the people who made it memorable.</p></div>
+          <div class="conference-heading"><h4 id="miccai-title" data-i18n="miccaiTitle">MICCAI 2026 moments</h4><p data-i18n="miccaiIntro">A few frames from MICCAI 2026: ideas shared, an award moment, and the people who made it memorable.</p><a class="paper-link" href="assets/posters/rtr-miccai-2026-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View poster: Registration Teaches Registration at MICCAI 2026 (PDF)" data-i18n-aria="paperRegistrationPosterAria"><span data-i18n="viewPoster">View poster</span><span class="paper-arrow" aria-hidden="true">↗</span></a></div>
           <div class="photo-gallery conference-gallery">
             <figure class="photo-card photo-card-wide">
               <button class="photo-button" type="button" data-photo="miccaiTalk" aria-haspopup="dialog" aria-labelledby="photo-miccai-talk-title" aria-describedby="photo-miccai-talk-caption"><img src="assets/photos/miccai-2026-talk.webp" alt="Yi Zhu speaking at a lectern during MICCAI 2026." data-i18n-alt="photoMiccaiTalkAlt" loading="lazy" decoding="async" width="2048" height="1536"></button>
