@@ -33,14 +33,14 @@ async function main() {
             assert.equal(await page.locator('.nav-links [aria-current="page"]').getAttribute('data-i18n'), 'navPublications');
             assert.equal(await page.evaluate(() => document.activeElement.id), 'publications-title');
             assert.equal(await page.locator('.mobile-menu-btn').getAttribute('aria-expanded'), 'false');
-            assert.equal(await page.locator('.publication-item .paper-link').first().getAttribute('href'), 'https://hal.science/view/index/docid/5774047');
+            assert.equal(await page.locator('.publication-item .paper-link').first().getAttribute('href'), 'https://openreview.net/forum?id=K13vPKlzLo');
 
             for (const language of ['en', 'zh', 'fr', 'ja', 'ko']) {
                 await page.selectOption('#language-select', language);
                 assert.equal(await page.locator('#publications').isVisible(), true);
                 assert.equal(await page.locator('#home').isVisible(), false);
-                assert.match(await page.locator('.publication-item .paper-link').first().getAttribute('aria-label'), /MapPano3D/);
-                for (const [year, count] of [['2026', 3], ['2024', 1], ['all', 4]]) {
+                assert.match(await page.locator('.publication-item .paper-link').first().getAttribute('aria-label'), /NativeRefine/);
+                for (const [year, count] of [['2027', 1], ['2026', 3], ['2024', 1], ['all', 5]]) {
                     await page.locator(`.filter-button[data-year="${year}"]`).click();
                     assert.equal(await page.locator('.publication-item:not([hidden])').count(), count);
                 }

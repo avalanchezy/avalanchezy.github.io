@@ -8,9 +8,9 @@ About links to the author's ORCID and CV. Contact offers a localized copy-email 
 
 ## Illustrated publications
 
-The Publications view includes a short summary and an original AI-generated concept illustration for each of the four papers. Summaries, image descriptions and the illustration note are available in English, Chinese, French, Japanese and Korean. The English HTML remains readable without JavaScript.
+The Publications view includes a short summary and an original AI-generated concept illustration for each of the five papers. Summaries, image descriptions and the illustration note are available in English, Chinese, French, Japanese and Korean. The English HTML remains readable without JavaScript.
 
-`assets/publications/` contains the four 960 × 640 WebP images (about 300 KB total). Images load lazily with reserved dimensions and open at full size in a new tab. `manifest.json` records the full generation prompts and the papers used as sources; illustrations are conceptual, not experimental results. MapPano3D was read from the author's local final manuscript while its HAL record was pending. The other three full papers were read from HAL.
+`assets/publications/` contains the five 960 × 640 WebP images (about 350 KB total). Images load lazily with reserved dimensions and open at full size in a new tab. `manifest.json` records the full generation prompts and the papers used as sources; illustrations are conceptual, not experimental results. NativeRefine was read from the author's ICLR 2027 manuscript for OpenReview `K13vPKlzLo`, MapPano3D was read from the author's local final manuscript while its HAL record was pending, and the other three full papers were read from HAL.
 
 ## Page navigation
 

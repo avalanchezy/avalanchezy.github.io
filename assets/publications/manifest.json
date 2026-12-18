@@ -5,6 +5,12 @@
   "webExport": "960×640 WebP, quality 86; format and size conversion only.",
   "images": [
     {
+      "file": "nativerefine.webp",
+      "source": "https://openreview.net/forum?id=K13vPKlzLo",
+      "reading": "Full manuscript PDF (ICLR 2027)",
+      "prompt": "Use case: scientific-educational.\nAsset type: wide landscape 3:2 conceptual editorial illustration for an academic personal website publication card.\nPrimary request: illustrate NativeRefine, a training-free two-stage layer that refines frozen feed-forward 3D geometry and cameras from RGB correspondences by separating temporary source-ray fitting freedom from a constrained compact depth residual.\nComposition: left-to-right visual flow on a single cohesive 3:2 canvas. On the left, three small schematic terracotta-accented camera frustums align beside dashed ghosted native outlines, linked by dashed terracotta correspondence arcs, with bounded terracotta double-ended slack brackets along thin dotted viewing rays (Stage 1 camera fitting with temporary source-ray nuisance freedom). A slender forest-green transition arrow leads to the right, where three locked forest-green camera frustums cast clean sightlines onto a crisp miniature paper-like 3D architectural relief draped by a smooth translucent sage-and-forest-green coarse curved residual grid preserving high-resolution native geometric detail (Stage 2 fixed-camera dense depth refinement).\nStyle: polished restrained editorial scientific illustration, softly shaded paper-like 3D miniature forms with delicate stippling and subtle paper grain; warm ivory #f7f5ee background, dark forest green #35664c, muted sage, terracotta #be654b accents. Calm, precise, uncluttered, generous breathing room, highly legible at thumbnail size.\nConstraints: purely conceptual and not an experimental output; no text, letters, numbers, labels, titles, logos, watermarks, charts, plots, neon, sci-fi holograms or unrelated props. Wide landscape 3:2 canvas."
+    },
+    {
       "file": "mappano3d.webp",
       "source": "https://hal.science/view/index/docid/5774047",
       "reading": "Author's local final manuscript: ACCV_checked/final.tex",
