@@ -1,0 +1,98 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>NativeRefine · figure</title><link rel="stylesheet" href="common.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body><div id="stage"></div>
+<script type="module">
+import { text, path, arrow, el, rng, done } from './lib.js';
+
+const PANELS = [{ x: 28, stage: 1 }, { x: 512, stage: 2 }];
+const PW = 420, PY = 58, PH = 420, BASE = 330; // panel-local ground line
+// street cross-section: [x0, x1, height, fill]
+const BLD = [[16, 64, 118, '#efe7d4'], [64, 104, 78, '#cfdcc7'], [128, 196, 152, '#efe7d4'], [196, 232, 96, '#e9c9b6'],
+  [290, 346, 128, '#cfdcc7'], [346, 396, 74, '#efe7d4']];
+const bend = (x, k) => k * Math.pow((x - 60) / 340, 2) * 46; // native low-frequency depth error
+const CAMS = [[96, 62], [210, 52], [322, 64]];
+const MATCH = [[64, 330 - 118, [0, 1]], [196, 330 - 152, [0, 1]], [150, 330 - 80, [1, 2]], [346, 330 - 128, [1, 2]], [262, 330 - 64, [0, 2]]];
+
+function camGlyph(g, x, y, { fill, ghost = false, lock = false }) {
+  const s = ghost ? { fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.4, 'stroke-dasharray': '4 3', opacity: 0.55 }
+    : { fill, stroke: 'var(--ink)', 'stroke-width': 1.6 };
+  el('path', { d: `M${x - 11} ${y + 9} L${x - 17} ${y + 22} L${x + 17} ${y + 22} L${x + 11} ${y + 9} Z`, ...s }, g);
+  el('rect', { x: x - 18, y: y - 10, width: 36, height: 21, rx: 5, ...s }, g);
+  if (!ghost) el('circle', { cx: x, cy: y + 0.5, r: 5, fill: '#fffdf8', stroke: 'var(--ink)', 'stroke-width': 1.3 }, g);
+  if (lock) {
+    el('path', { d: `M${x + 15} ${y - 13} v-5 a5 5 0 0 1 10 0 v5`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.8 }, g);
+    el('rect', { x: x + 12, y: y - 13, width: 16, height: 12, rx: 2.5, fill: 'var(--yellow)', stroke: 'var(--ink)', 'stroke-width': 1.5 }, g);
+  }
+}
+
+for (const P of PANELS) {
+  const g = el('g', { transform: `translate(${P.x} ${PY})` });
+  el('rect', { x: 0, y: 0, width: PW, height: PH, rx: 20, fill: '#eef1e6', stroke: '#d3d9c9', 'stroke-width': 1.2 }, g);
+  const k = P.stage === 1 ? 1 : 0;
+  // ground + buildings (with the stage-1 bend applied)
+  const sky = el('g', {}, g);
+  if (P.stage === 2) { // ghost of the bent native ground
+    el('path', { d: `M14 ${BASE + bend(14, 1)} Q ${PW / 2} ${BASE + bend(PW / 2, 1)} ${PW - 14} ${BASE + bend(PW - 14, 1)}`, fill: 'none', stroke: 'var(--coral)', 'stroke-width': 1.8, 'stroke-dasharray': '6 6', opacity: 0.75 }, g);
+  }
+  el('path', { d: `M14 ${BASE + bend(14, k)} Q ${PW / 2} ${BASE + bend(PW / 2, k)} ${PW - 14} ${BASE + bend(PW - 14, k)} L ${PW - 14} ${PH - 18} L 14 ${PH - 18} Z`, fill: '#dcd8c8', opacity: 0.55 }, sky);
+  for (const [x0, x1, h, fill] of BLD) {
+    const b0 = BASE + bend(x0, k), b1 = BASE + bend(x1, k);
+    el('path', { d: `M${x0} ${b0} L${x0} ${b0 - h} L${x1} ${b1 - h} L${x1} ${b1} Z`, fill, stroke: 'var(--ink)', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, sky);
+    for (let wy = 22; wy < h - 14; wy += 26) for (let wx = x0 + 9; wx < x1 - 12; wx += 16) {
+      const yy = b0 + (b1 - b0) * ((wx - x0) / (x1 - x0)) - h + wy;
+      el('rect', { x: wx, y: yy, width: 8, height: 11, rx: 1.5, fill: '#35664c', opacity: 0.22 }, sky);
+    }
+  }
+  // street tree
+  const tb = BASE + bend(262, k);
+  el('path', { d: `M262 ${tb} v-38`, stroke: '#6b5a48', 'stroke-width': 4, 'stroke-linecap': 'round' }, sky);
+  for (const [dx, dy, r] of [[0, -62, 24], [-16, -48, 17], [16, -46, 18]]) el('circle', { cx: 262 + dx, cy: tb + dy, r, fill: '#8fb68e', stroke: 'var(--ink)', 'stroke-width': 1.5 }, sky);
+  el('path', { d: `M14 ${BASE + bend(14, k)} Q ${PW / 2} ${BASE + bend(PW / 2, k)} ${PW - 14} ${BASE + bend(PW - 14, k)}`, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.8 }, g);
+
+  // rays from cameras to matched points
+  const cams = CAMS;
+  for (const [mx, my, who] of MATCH) {
+    const tx = mx, ty = my + bend(mx, k);
+    for (const ci of who) {
+      const [cx, cy] = cams[ci];
+      el('line', { x1: cx, y1: cy + 22, x2: tx, y2: ty, stroke: P.stage === 1 ? 'var(--coral)' : 'var(--green)', 'stroke-width': 1.3, opacity: 0.7 }, g);
+      if (P.stage === 1 && ci === who[0]) { // one bounded slack variable per source ray
+        const L = Math.hypot(tx - cx, ty - cy - 22), ux = (tx - cx) / L, uy = (ty - cy - 22) / L, h = 17;
+        el('line', { x1: tx - ux * h, y1: ty - uy * h, x2: tx + ux * h, y2: ty + uy * h, stroke: 'var(--coral)', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: 0.85 }, g);
+        for (const sgn of [-1, 1]) el('line', { x1: tx + sgn * ux * (h + 5) - uy * 7, y1: ty + sgn * uy * (h + 5) + ux * 7, x2: tx + sgn * ux * (h + 5) + uy * 7, y2: ty + sgn * uy * (h + 5) - ux * 7, stroke: 'var(--coral)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, g);
+      }
+    }
+    el('circle', { cx: tx, cy: ty, r: 4.2, fill: '#fffdf8', stroke: P.stage === 1 ? 'var(--coral)' : 'var(--green)', 'stroke-width': 2 }, g);
+  }
+  // cameras
+  if (P.stage === 1) {
+    const ghosts = [[-44, 22], [40, 26], [44, -2]];
+    cams.forEach(([x, y], i) => {
+      const [dx, dy] = ghosts[i];
+      camGlyph(g, x + dx, y + dy, { ghost: true });
+      const L = Math.hypot(dx, dy);
+      path(`M${x + dx * 0.72} ${y + dy * 0.72} L${x + dx * 0.42} ${y + dy * 0.42}`, { stroke: 'var(--ink)', width: 1.8, head: 'ink', opacity: 0.7, parent: g });
+    });
+  }
+  cams.forEach(([x, y]) => camGlyph(g, x, y, { fill: P.stage === 1 ? '#c9704f' : '#5f9a6e', lock: P.stage === 2 }));
+  if (P.stage === 2) { // compact smooth depth field that carries the correction
+    const fy = PH - 62;
+    path(`M30 ${fy} C 130 ${fy - 16}, 280 ${fy + 14}, ${PW - 30} ${fy - 6}`, { stroke: 'var(--green)', width: 2.4, parent: g });
+    [30, 127, 225, 322, PW - 30].forEach((x, i) => el('circle', { cx: x, cy: fy + [0, -8, 1, 4, -6][i], r: 5, fill: '#5f9a6e', stroke: '#fffdf8', 'stroke-width': 1.5 }, g));
+    for (const x of [300, 380]) path(`M${x} ${BASE + bend(x, 1) - 2} V ${BASE + 9}`, { stroke: 'var(--green)', width: 2.2, head: 'green', parent: g });
+    text('smooth depth field', PW / 2, fy + 30, { cls: 'hand', fill: 'var(--green)', size: 22, parent: g });
+  }
+}
+
+// discard bin between the panels: the slack does not survive into the output
+const bx = 470, by = 410;
+el('path', { d: `M${bx - 16} ${by - 18} L${bx - 12} ${by + 16} L${bx + 12} ${by + 16} L${bx + 16} ${by - 18} Z`, fill: '#fffdf8', stroke: 'var(--ink)', 'stroke-width': 1.8 });
+el('path', { d: `M${bx - 20} ${by - 22} H ${bx + 20}`, stroke: 'var(--ink)', 'stroke-width': 2.2, 'stroke-linecap': 'round' });
+[[-6, -46, 30], [8, -64, -20]].forEach(([dx, dy, a]) => el('line', { x1: bx + dx - 10, y1: by + dy, x2: bx + dx + 10, y2: by + dy, stroke: 'var(--coral)', 'stroke-width': 8, 'stroke-linecap': 'round', transform: `rotate(${a} ${bx + dx} ${by + dy})`, opacity: 0.85 }));
+arrow(452, 230, 492, 230);
+
+text('Stage 1 · fit', 28 + PW / 2, 534); text('Stage 2 · refit', 512 + PW / 2, 534);
+text('cameras move, each ray gets bounded slack', 28 + PW / 2, 566, { cls: 'lbl-sm', size: 19 });
+text('slack dropped, cameras fixed, depth refit', 512 + PW / 2, 566, { cls: 'lbl-sm', size: 19 });
+done();
+</script></body></html>

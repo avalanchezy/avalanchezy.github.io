@@ -1,0 +1,129 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>MapPano3D · figure</title><link rel="stylesheet" href="common.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
+<body><div id="stage"></div>
+<script type="module">
+import { THREE, C, renderer, ortho, lights, clay, outline, project, text, path, arrow, el, rng, done, stage } from './lib.js';
+const R = rng(12);
+// ----- road network -----
+const MW = 190, MH = 124, RW = 12;
+const H = [[-MW / 2, MW / 2, 4]];
+const V = [[-36, -MH / 2, MH / 2], [42, -MH / 2, MH / 2]];
+const onRoad = (x, z, pad = 0) => H.some(([a, b, zz]) => x >= a && x <= b && Math.abs(z - zz) < RW / 2 + pad) || V.some(([xx, a, b]) => z >= a && z <= b && Math.abs(x - xx) < RW / 2 + pad);
+// ----- map sheet -----
+const TS = 8, tc = document.createElement('canvas'); tc.width = MW * TS; tc.height = MH * TS;
+const t = tc.getContext('2d'), mx = x => (x + MW / 2) * TS, mz = z => (z + MH / 2) * TS;
+t.fillStyle = '#f4efe2'; t.fillRect(0, 0, tc.width, tc.height);
+t.fillStyle = '#e4ddcb';
+for (let gx = -MW / 2 + 2; gx < MW / 2 - 8; gx += 13) for (let gz = -MH / 2 + 2; gz < MH / 2 - 8; gz += 12) {
+  const w = 7 + R() * 4, d = 6 + R() * 4; let ok = true;
+  for (let a = 0; a <= 1; a += 0.2) for (let b = 0; b <= 1; b += 0.2) if (onRoad(gx + a * w, gz + b * d, 3)) ok = false;
+  if (ok) t.fillRect(mx(gx), mz(gz), w * TS, d * TS);
+}
+t.fillStyle = '#bcd4b6';
+for (const [a, b, z] of H) t.fillRect(mx(a), mz(z - RW / 2), (b - a) * TS, RW * TS);
+for (const [x, a, b] of V) t.fillRect(mx(x - RW / 2), mz(a), RW * TS, (b - a) * TS);
+t.strokeStyle = '#35664c'; t.lineWidth = 3; t.setLineDash([18, 14]);
+for (const [a, b, z] of H) { t.beginPath(); t.moveTo(mx(a), mz(z)); t.lineTo(mx(b), mz(z)); t.stroke(); }
+for (const [x, a, b] of V) { t.beginPath(); t.moveTo(mx(x), mz(a)); t.lineTo(mx(x), mz(b)); t.stroke(); }
+
+const r = renderer(); const scene = new THREE.Scene(); lights(scene, { key: [-60, 120, 80] });
+const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+const map = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshBasicMaterial({ map: tex })); map.rotation.x = -Math.PI / 2; scene.add(map);
+const slab = new THREE.Mesh(new THREE.BoxGeometry(MW, 1.6, MH), new THREE.MeshBasicMaterial({ color: 0xdcd5c2 })); slab.position.y = -0.85; scene.add(slab);
+
+// ----- local reconstructions (chunks): tinted road ribbon + low buildings + trees -----
+const mixc = (a, b, t) => { const A = [a >> 16 & 255, a >> 8 & 255, a & 255], B = [b >> 16 & 255, b >> 8 & 255, b & 255]; return A.map((v, i) => Math.round(v + (B[i] - v) * t)).reduce((s, v) => s * 256 + v, 0); };
+function chunk({ x0, x1, color, seed, stubs = [] }) {
+  const Rr = rng(seed), g = new THREE.Group();
+  const roadMat = new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+  const zc = 4;
+  const road = (cx, cz, w, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.9, d), roadMat); m.position.set(cx, 0.5, cz); g.add(m); };
+  road((x0 + x1) / 2, zc, x1 - x0, RW);
+  for (const vx of stubs) { road(vx, zc - RW / 2 - 9, RW, 18); road(vx, zc + RW / 2 + 9, RW, 18); }
+  const tints = [0xf3ecdd, 0xe9eee2, 0xf1e4d4].map(c => mixc(c, color, 0.22));
+  const addB = (x, z, w, d, h) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), clay(tints[Math.floor(Rr() * 3)], { roughness: 0.9 }));
+    m.position.set(x, h / 2, z); g.add(m); outline(m, { width: 0.16, opacity: 0.8 });
+    for (let wy = 2.2; wy < h - 1.5; wy += 2.8) { const s = new THREE.Mesh(new THREE.BoxGeometry(w * 0.8, 0.9, d + 0.12), clay(mixc(0x8aa392, color, 0.15), { roughness: 1 })); s.position.set(x, wy + 0.3, z); g.add(s); }
+  };
+  for (const side of [-1, 1]) {
+    let x = x0 + 4;
+    while (x < x1 - 4) {
+      const w = 5.5 + Rr() * 3.5;
+      if (stubs.some(vx => Math.abs(vx - x) < RW / 2 + w / 2 + 1)) { x += 4; continue; }
+      if (x + w / 2 > x1 - 1) break;
+      addB(x + w / 2, zc + side * (RW / 2 + 6.5), w, 6.5, 4 + Rr() * 7);
+      x += w + 1.2 + (Rr() < 0.3 ? 4 : 0);
+    }
+  }
+  const treeM = clay(0x7fa77c, { roughness: 0.95 }), trunk = clay(0x7a6650);
+  for (let x = x0 + 5; x < x1 - 3; x += 8 + Rr() * 3) for (const side of [-1, 1]) {
+    if (stubs.some(vx => Math.abs(vx - x) < RW)) continue; if (Rr() < 0.4) continue;
+    const z = zc + side * (RW / 2 + 1.6);
+    const sph = new THREE.Mesh(new THREE.SphereGeometry(1.9, 18, 12), treeM); sph.position.set(x, 4.3, z); g.add(sph); outline(sph, { width: 0.14, opacity: 0.7 });
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 3), trunk); tr.position.set(x, 1.5, z); g.add(tr);
+  }
+  return g;
+}
+const CH = [
+  { x0: -MW / 2 + 10, x1: -14, color: 0xc9704f, seed: 4, stubs: [-36] },
+  { x0: -12, x1: 18, color: 0xd9a24a, seed: 6, lift: 0.01, yaw: -0.3, shift: [6, 33] },
+  { x0: 22, x1: MW / 2 - 10, color: 0x5b8f95, seed: 8, stubs: [42] },
+];
+const placed = CH.map(c => {
+  const inner = chunk(c); const outer = new THREE.Group(); outer.add(inner);
+  if (c.lift) { const cx = (c.x0 + c.x1) / 2; inner.position.set(-cx, 0, -4); outer.position.set(cx + c.shift[0], c.lift, 4 + c.shift[1]); outer.rotation.y = c.yaw; }
+  scene.add(outer); return outer;
+});
+const cam = ortho(r, { ppu: 5.0, pos: [100, 175, 200], target: [2, 0, 10] });
+r.render(scene, cam);
+
+// misplaced chunk: its true slot on the road map, and the planar correction
+const c2 = CH[1], ccx = (c2.x0 + c2.x1) / 2;
+const slot = [[c2.x0, 4 - RW / 2], [c2.x1, 4 - RW / 2], [c2.x1, 4 + RW / 2], [c2.x0, 4 + RW / 2]];
+path('M' + slot.map(([x, z]) => project(r, cam, [x, 0.6, z]).join(' ')).join(' L') + ' Z', { stroke: 'var(--coral)', width: 2.2, dash: '7 6', fill: 'none' });
+const A = project(r, cam, [ccx + c2.shift[0], 2, 4 + c2.shift[1] + RW / 2 + 2]), B = project(r, cam, [ccx, 0.6, 4 + RW / 2 + 1]);
+path(`M${A[0] + 30} ${A[1] + 8} C ${A[0] + 110} ${A[1] + 10}, ${B[0] + 90} ${B[1] + 30}, ${B[0] + 22} ${B[1] + 6}`, { stroke: 'var(--coral)', width: 2.6, head: 'coral' });
+// panoramic video strip (equirectangular frames)
+const pv = { x: 616, y: 34, w: 300, h: 74 };
+const pc = document.createElement('canvas'); pc.width = pv.w * 2; pc.height = pv.h * 2; const pg = pc.getContext('2d');
+const PR = rng(31);
+for (let f = 0; f < 3; f++) {
+  const fx = f * (pc.width / 3) + 3, fw = pc.width / 3 - 6, fh = pc.height, hz = fh * 0.62;
+  pg.save(); pg.beginPath(); pg.rect(fx, 0, fw, fh); pg.clip();
+  const sky = pg.createLinearGradient(0, 0, 0, hz); sky.addColorStop(0, '#d6e4e2'); sky.addColorStop(1, '#f4f0e6'); pg.fillStyle = sky; pg.fillRect(fx, 0, fw, fh);
+  // facades along the street, bowed by the 360° projection (taller near the frame centre)
+  let x = fx - 6;
+  while (x < fx + fw) {
+    const bw = 22 + PR() * 26, u = ((x + bw / 2) - fx) / fw, bulge = 0.55 + 0.45 * Math.sin(u * Math.PI);
+    const h = (30 + PR() * 46) * bulge, col = ['#eadfc8', '#d3dfcb', '#ecd0bd', '#e2e6da'][Math.floor(PR() * 4)];
+    pg.fillStyle = col; pg.fillRect(x, hz - h, bw - 2, h + 2);
+    pg.fillStyle = 'rgba(53,102,76,.35)';
+    for (let wy = hz - h + 6; wy < hz - 8; wy += 10) for (let wx = x + 4; wx < x + bw - 8; wx += 8) pg.fillRect(wx, wy, 4, 5);
+    x += bw;
+  }
+  for (let k = 0; k < 3; k++) { const tx = fx + fw * (0.15 + 0.35 * k + PR() * 0.1); pg.fillStyle = '#6f6150'; pg.fillRect(tx - 1.5, hz - 14, 3, 14); pg.fillStyle = '#86ad7f'; pg.beginPath(); pg.arc(tx, hz - 20, 9 + PR() * 3, 0, 7); pg.fill(); }
+  // road: a curved band in the equirectangular frame, with a centre line
+  pg.fillStyle = '#c4c0b2'; pg.beginPath(); pg.moveTo(fx, hz);
+  for (let u = 0; u <= 1.001; u += 0.05) pg.lineTo(fx + u * fw, hz + 3 * Math.sin(u * Math.PI)); pg.lineTo(fx + fw, fh); pg.lineTo(fx, fh); pg.fill();
+  pg.strokeStyle = '#f7f3e8'; pg.lineWidth = 2.5; pg.setLineDash([8, 7]); pg.beginPath();
+  for (let u = 0; u <= 1.001; u += 0.05) { const xx = fx + u * fw, yy = fh - 4 - (fh - hz - 6) * Math.sin(u * Math.PI); u ? pg.lineTo(xx, yy) : pg.moveTo(xx, yy); } pg.stroke(); pg.setLineDash([]);
+  pg.restore();
+}
+const card = document.createElement('div');
+Object.assign(card.style, { position: 'absolute', left: pv.x - 8 + 'px', top: pv.y - 8 + 'px', width: pv.w + 16 + 'px', height: pv.h + 46 + 'px', background: '#fffdf8', borderRadius: '8px', boxShadow: '0 8px 20px #28372c26', transform: 'rotate(-1.5deg)' });
+stage.insertBefore(card, stage.querySelector('svg.overlay'));
+Object.assign(pc.style, { position: 'absolute', left: '8px', top: '8px', width: pv.w + 'px', height: pv.h + 'px', borderRadius: '4px' });
+card.append(pc);
+const cap = document.createElement('div'); cap.textContent = 'panoramic video';
+Object.assign(cap.style, { position: 'absolute', left: '12px', bottom: '7px', font: "500 20px 'DM Sans', sans-serif", color: '#626d62' });
+card.append(cap);
+const c1 = project(r, cam, [42, 1, 4]);
+path(`M${pv.x + 30} ${pv.y + pv.h + 42} Q ${pv.x + 10} ${c1[1] - 70} ${c1[0] + 4} ${c1[1] - 12}`, { stroke: 'var(--coral)', width: 2.2, dash: '2 7', head: 'coral' });
+// labels
+text('yaw · shift · scale', A[0] + 104, A[1] + 52, { cls: 'hand halo', size: 28, anchor: 'start' });
+text('2D road map', 120, 560, { cls: 'lbl', anchor: 'start' });
+text('local 3D chunks', 300, 82, { cls: 'lbl', size: 24 });
+path('M228 92 Q 206 96 198 114', { stroke: 'var(--ink)', width: 1.6, head: 'ink', opacity: 0.8 });
+done();
+</script></body></html>

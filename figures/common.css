@@ -1,0 +1,11 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display:ital@0;1&family=Schoolbell&display=block');
+:root { --paper:#f7f5ee; --ink:#293d35; --muted:#626d62; --line:#d9ddd1; --green:#35664c; --soft:#e8eddf; --sage:#9db59f; --coral:#be654b; --coral-soft:#efc7b8; --yellow:#eed78b; }
+html, body { margin:0; background:#ddd; }
+#stage { position:relative; width:960px; height:640px; overflow:hidden; background:var(--paper); font-family:'DM Sans', sans-serif; color:var(--ink); }
+#stage canvas { position:absolute; display:block; }
+#stage svg.overlay { position:absolute; inset:0; width:960px; height:640px; overflow:visible; }
+.lbl { font: 600 27px 'DM Sans', sans-serif; fill: var(--ink); letter-spacing:-0.2px; }
+.lbl-sm { font: 500 21px 'DM Sans', sans-serif; fill: var(--muted); }
+.hand { font: 400 27px 'Schoolbell', cursive; fill: var(--coral); }
+.step { font: 700 18px 'DM Sans', sans-serif; fill: #fffdf8; }
+.halo { paint-order: stroke; stroke: #f7f5ee; stroke-width: 6px; stroke-linejoin: round; }

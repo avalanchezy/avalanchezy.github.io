@@ -1,0 +1,11 @@
+{
+  "name": "publication-figures",
+  "private": true,
+  "description": "Source for the publication figures on the homepage",
+  "scripts": {
+    "render": "node render.cjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
