@@ -1,18 +1,17 @@
-// One counting image request per page load; locale/theme changes never recount.
-window.createVisitorStats = function (initialLanguage) {
+// One counting image request per page load; theme changes never recount.
+window.createVisitorStats = function () {
     const counterId = '1881857609';
     const map = document.getElementById('visitor-map');
     const outline = document.getElementById('visitor-map-outline');
     const views = document.getElementById('visitor-views');
     const countries = document.getElementById('visitor-countries');
     const status = document.getElementById('visitor-status');
-    let language = initialLanguage;
+    const copy = window.siteCopy.en;
+    const format = new Intl.NumberFormat('en');
     let totals;
     let state = 'loading';
 
     function render() {
-        const copy = window.siteCopy[language];
-        const format = new Intl.NumberFormat(language);
         views.textContent = totals ? format.format(totals.views) : '—';
         countries.textContent = totals ? format.format(totals.countries) : '—';
         status.hidden = state === 'ready';
@@ -50,11 +49,4 @@ window.createVisitorStats = function (initialLanguage) {
     const displayOnly = location.hostname === 'avalanchezy.github.io' ? '' : '&rl=1';
     map.src = `https://www.stats4u.net/c/${counterId}-map_w.png?pal=forest&bg=none&kopf=0&zahlen=0&c1=829b87&c2=bd715a${displayOnly}`;
     render();
-
-    return {
-        setLanguage(nextLanguage) {
-            language = nextLanguage;
-            render();
-        }
-    };
 };

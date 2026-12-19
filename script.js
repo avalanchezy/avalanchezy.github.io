@@ -7,7 +7,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const pageNames = new Set(navLinks.map(link => link.hash.slice(1)));
     const pageSections = [...document.querySelectorAll('main > [data-page]')];
     const pageAliases = { life: 'about', visitors: 'home' };
-    const languageSelect = document.getElementById('language-select');
     const moodText = document.getElementById('mood-text');
     const portrait = document.getElementById('portrait-button');
     const portraitCaption = document.getElementById('portrait-caption');
@@ -25,32 +24,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const copyEmailButton = document.getElementById('copy-email');
     const emailCopyStatus = document.getElementById('email-copy-status');
     const revealElements = [...document.querySelectorAll('.reveal')];
-    const supportedLanguages = ['en', 'zh', 'fr', 'ja', 'ko'];
+    const copy = window.siteCopy.en;
 
     let savedTheme;
-    let savedLanguage;
     try {
         savedTheme = localStorage.getItem('theme');
-        savedLanguage = localStorage.getItem('language');
     } catch (_) {
         // The page still works when browser storage is unavailable.
     }
 
-    const browserLanguage = (navigator.languages || [navigator.language])
-        .map(value => value.toLowerCase().split('-')[0])
-        .find(value => supportedLanguages.includes(value));
-    let language = supportedLanguages.includes(savedLanguage) ? savedLanguage : browserLanguage || 'en';
-    let copy = window.siteCopy[language];
     const randomIndex = items => Math.floor(Math.random() * items.length);
     let moodIndex = randomIndex(copy.moods);
     let captionIndex = randomIndex(copy.captions);
     let noteIndex = randomIndex(copy.notes);
-    let selectedPhoto;
-    let filterYear = 'all';
     let activePage = 'home';
     let revealObserver;
     let emailCopyStatusKey = '';
-    const visitorStats = window.createVisitorStats(language);
+    window.createVisitorStats();
 
     function setTheme(dark) {
         document.body.classList.toggle('dark', dark);
@@ -76,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
     document.addEventListener('click', event => {
-        if (!menu.contains(event.target) && !menuButton.contains(event.target) && !event.target.closest('.language-switch')) {
+        if (!menu.contains(event.target) && !menuButton.contains(event.target)) {
             setMenu(false);
         }
     });
@@ -206,7 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
     copyEmailButton.hidden = false;
 
     function showPhoto(button) {
-        selectedPhoto = button;
         const id = button.dataset.photo;
         const key = `photo${id[0].toUpperCase()}${id.slice(1)}`;
         const photo = button.querySelector('img');
@@ -234,7 +223,6 @@ document.addEventListener('DOMContentLoaded', () => {
     photoDialog.addEventListener('close', () => document.body.classList.remove('photo-open'));
 
     function filterPublications(year) {
-        filterYear = year;
         let count = 0;
         publications.forEach(publication => {
             publication.hidden = year !== 'all' && publication.dataset.year !== year;
@@ -249,11 +237,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     filterButtons.forEach(button => button.addEventListener('click', () => filterPublications(button.dataset.year)));
 
-    function applyLanguage(nextLanguage) {
-        language = nextLanguage;
-        copy = window.siteCopy[language];
-        document.documentElement.lang = language === 'zh' ? 'zh-CN' : language;
-        updatePageTitle();
+    // The HTML already carries the English copy; a few labels exist only in translations.js.
+    function applyCopy() {
+        document.documentElement.lang = 'en';
         document.querySelector('meta[name="description"]').content = copy.pageDescription;
         document.querySelectorAll('[data-i18n]').forEach(element => {
             element.innerHTML = copy[element.dataset.i18n];
@@ -263,35 +249,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 element.setAttribute(attribute, copy[element.getAttribute(`data-i18n-${key}`)]);
             });
         });
-        languageSelect.value = language;
         moodText.textContent = copy.moods[moodIndex];
         portraitCaption.textContent = copy.captions[captionIndex];
         noteText.innerHTML = copy.notes[noteIndex];
-        updateEmailCopyStatus();
         photoButtons.forEach(button => {
             const id = button.dataset.photo;
             const key = `photo${id[0].toUpperCase()}${id.slice(1)}Title`;
             button.setAttribute('aria-label', copy.photoOpenLabel.replace('{title}', copy[key]));
         });
-        if (photoDialog.open) showPhoto(selectedPhoto);
-        visitorStats.setLanguage(language);
-        setTheme(document.body.classList.contains('dark'));
-        setMenu(menu.classList.contains('is-open'));
-        filterPublications(filterYear);
     }
-
-    languageSelect.addEventListener('change', () => {
-        applyLanguage(languageSelect.value);
-        try {
-            localStorage.setItem('language', language);
-        } catch (_) {
-            // Keep the chosen language for this visit.
-        }
-    });
 
     setTheme(savedTheme === 'dark' || (savedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches));
     setMenu(false);
-    applyLanguage(language);
+    applyCopy();
+    filterPublications('all');
     const initialPage = pageFromLocation();
     const initialAnchor = pageAnchorFromLocation();
     window.history.replaceState(window.history.state, '', pageURL(initialPage, initialAnchor));

@@ -4,13 +4,8 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const base = process.env.SITE_URL || 'http://127.0.0.1:8765/';
 const origin = new URL(base).origin;
 const email = 'yi.zhu@creatis.insa-lyon.fr';
-const messages = {
-    en: ['Email copied.', 'The address is selected. You can copy it manually.'],
-    zh: ['邮箱地址已复制。', '邮箱地址已选中，可以手动复制。'],
-    fr: ['Adresse e-mail copiée.', 'L’adresse est sélectionnée. Vous pouvez la copier manuellement.'],
-    ja: ['メールアドレスをコピーしました。', 'アドレスを選択しました。手動でコピーできます。'],
-    ko: ['이메일 주소를 복사했어요.', '주소를 선택했어요. 직접 복사할 수 있어요.']
-};
+const copiedMessage = 'Email copied.';
+const fallbackMessage = 'The address is selected. You can copy it manually.';
 
 async function main() {
     const browser = await chromium.launch({ headless: true });
@@ -48,55 +43,43 @@ async function main() {
         assert.equal(await success.page.locator('#copy-email').isVisible(), true, 'JavaScript must reveal the copy button');
         assert.equal(await success.page.locator('#email-copy-status').getAttribute('role'), 'status');
         assert.equal(await success.page.locator('#email-copy-status').getAttribute('aria-live'), 'polite');
-        for (const [language, [copied]] of Object.entries(messages)) {
-            await success.page.selectOption('#language-select', language);
-            await success.page.locator('#copy-email').click();
-            await expectStatus(success.page, copied);
-            assert.equal(await success.page.evaluate(() => navigator.clipboard.readText()), email,
-                'Copy only the email address, without the decorative arrow');
-        }
-        await success.page.selectOption('#language-select', 'en');
-        await expectStatus(success.page, messages.en[0]);
+        await success.page.locator('#copy-email').click();
+        await expectStatus(success.page, copiedMessage);
+        assert.equal(await success.page.evaluate(() => navigator.clipboard.readText()), email,
+            'Copy only the email address, without the decorative arrow');
         await success.context.close();
-        console.log('PASS: real clipboard, exact email, five success languages, status follows language changes');
+        console.log('PASS: real clipboard, exact email, success status');
 
         for (const mode of ['denied', 'unavailable']) {
             const fallback = await openContact({}, mode);
-            const languages = mode === 'denied' ? Object.keys(messages) : ['en'];
-            for (const language of languages) {
-                await fallback.page.selectOption('#language-select', language);
-                await fallback.page.locator('#copy-email').click();
-                await expectStatus(fallback.page, messages[language][1]);
-                assert.deepEqual(await fallback.page.evaluate(() => {
-                    const selection = window.getSelection();
-                    const range = selection.getRangeAt(0);
-                    const address = document.getElementById('contact-email-address');
-                    return {
-                        text: selection.toString(),
-                        insideAddress: address.contains(range.startContainer) && address.contains(range.endContainer)
-                    };
-                }), { text: email, insideAddress: true }, 'Fallback selects only the email text');
-                assert.equal(await fallback.page.locator('.contact-email').getAttribute('href'), `mailto:${email}`);
-            }
-            await fallback.page.selectOption('#language-select', 'fr');
-            await expectStatus(fallback.page, messages.fr[1]);
+            await fallback.page.locator('#copy-email').click();
+            await expectStatus(fallback.page, fallbackMessage);
+            assert.deepEqual(await fallback.page.evaluate(() => {
+                const selection = window.getSelection();
+                const range = selection.getRangeAt(0);
+                const address = document.getElementById('contact-email-address');
+                return {
+                    text: selection.toString(),
+                    insideAddress: address.contains(range.startContainer) && address.contains(range.endContainer)
+                };
+            }), { text: email, insideAddress: true }, 'Fallback selects only the email text');
+            assert.equal(await fallback.page.locator('.contact-email').getAttribute('href'), `mailto:${email}`);
             await fallback.context.close();
         }
-        console.log('PASS: denied/unavailable clipboard, exact fallback selection, five fallback languages');
+        console.log('PASS: denied/unavailable clipboard, exact fallback selection, fallback status');
 
         const pending = await openContact({}, 'pending');
         await pending.page.locator('#copy-email').click();
         assert.equal(await pending.page.locator('#copy-email').isDisabled(), true, 'Prevent duplicate pending writes');
-        await pending.page.selectOption('#language-select', 'fr');
         assert.equal(await pending.page.locator('#email-copy-status').innerText(), '');
         await pending.page.evaluate(() => window.finishEmailCopy());
-        await expectStatus(pending.page, messages.fr[0]);
+        await expectStatus(pending.page, copiedMessage);
         await pending.page.locator('#copy-email').click();
         assert.equal(await pending.page.locator('#email-copy-status').innerText(), '', 'A new attempt clears the previous result');
         await pending.page.evaluate(() => window.finishEmailCopy());
-        await expectStatus(pending.page, messages.fr[0]);
+        await expectStatus(pending.page, copiedMessage);
         await pending.context.close();
-        console.log('PASS: pending state and language changes during clipboard write');
+        console.log('PASS: pending state during clipboard write');
 
         const noScript = await openContact({ javaScriptEnabled: false });
         assert.equal(await noScript.page.locator('#copy-email').isVisible(), false);

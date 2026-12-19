@@ -35,18 +35,14 @@ async function main() {
             assert.equal(await page.locator('.mobile-menu-btn').getAttribute('aria-expanded'), 'false');
             assert.equal(await page.locator('.publication-item .paper-link').first().getAttribute('href'), 'https://openreview.net/forum?id=K13vPKlzLo');
 
-            for (const language of ['en', 'zh', 'fr', 'ja', 'ko']) {
-                await page.selectOption('#language-select', language);
-                assert.equal(await page.locator('#publications').isVisible(), true);
-                assert.equal(await page.locator('#home').isVisible(), false);
-                assert.match(await page.locator('.publication-item .paper-link').first().getAttribute('aria-label'), /NativeRefine/);
-                for (const [year, count] of [['2027', 1], ['2026', 3], ['2024', 1], ['all', 5]]) {
-                    await page.locator(`.filter-button[data-year="${year}"]`).click();
-                    assert.equal(await page.locator('.publication-item:not([hidden])').count(), count);
-                }
-                assert.ok(!(await page.locator('body').innerText()).includes('undefined'));
+            assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
+            assert.match(await page.locator('.publication-item .paper-link').first().getAttribute('aria-label'), /NativeRefine/);
+            for (const [year, count, label] of [['2027', 1, '1 paper from 2027'], ['2026', 3, '3 papers from 2026'], ['2024', 1, '1 paper from 2024'], ['all', 5, '5 papers']]) {
+                await page.locator(`.filter-button[data-year="${year}"]`).click();
+                assert.equal(await page.locator('.publication-item:not([hidden])').count(), count);
+                assert.equal(await page.locator('#publication-count').innerText(), label);
             }
-            await page.selectOption('#language-select', 'en');
+            assert.ok(!(await page.locator('body').innerText()).includes('undefined'));
             await page.reload({ waitUntil: 'networkidle' });
             assert.equal(await page.locator('#publications').isVisible(), true, 'A copied page URL must survive reload');
             await page.locator('.skip-link').focus();
@@ -97,7 +93,7 @@ async function main() {
             assert.equal(new URL(page.url()).hash, '#visitors');
             assert.ok(await page.evaluate(() => window.scrollY > 0), 'A visitor-card deep link must preserve its destination');
             assert.ok((await page.locator('#visitors').boundingBox()).y < 800);
-            console.log(`PASS: ${width}px navigation, five languages, filters, history, direct links, photos, theme`);
+            console.log(`PASS: ${width}px navigation, filters, history, direct links, photos, theme`);
             await context.close();
         }
         const fallback = await browser.newContext({ javaScriptEnabled: false });
