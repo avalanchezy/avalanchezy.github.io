@@ -203,6 +203,7 @@ window.siteCopy = {
     paperRegistrationAria: "Read paper: Registration Teaches Registration on HAL",
     paperRegistrationPosterAria: "View poster: Registration Teaches Registration at MICCAI 2026 (PDF)",
     paperReconstructionAria: "Read paper: High-Fidelity 3D Tooth Reconstruction PDF",
+    paperReconstructionPosterAria: "View poster: High-Fidelity 3D Tooth Reconstruction at ISBI 2026 (PDF)",
     paperSegmentationAria: "Read paper: Comparative Analysis of Deep Learning Algorithms PDF",
     paperNativeRefineSummary: "NativeRefine is a training-free layer that adapts frozen feed-forward 3D predictions to a scene using RGB correspondences. Temporary bounded source-ray variables add flexibility during camera fitting, then are discarded so a fixed-camera stage refits a compact depth field—preserving fine native detail and the exact geometric mean of depth.",
     paperMapPanoSummary: "MapPano3D uses a 2D road map to bring local reconstructions from panoramic street videos into a coherent urban scene. Road topology and surface cues guide alignment, then the same transforms place buildings, trees and sidewalks—using pretrained models without additional training.",
