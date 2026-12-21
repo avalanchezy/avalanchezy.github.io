@@ -2,79 +2,88 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
 <body><div id="stage"></div>
 <script type="module">
-import { THREE, C, hex, renderer, ortho, lights, clay, outline, project, text, path, arrow, el, done } from './lib.js';
-import * as A from './arch.js';
+// Known alignments teach a network where the crowns are; that crown layer then seats a new scan on its CBCT.
+import { THREE, C, stage, renderer, ortho, lights, clay, outline, project, text, path, el, done } from './lib.js';
+import { archGeometry, layout } from './arch.js';
 
-const IOS = 0xc9704f, SUPPORT = 0x5f9a6e;
-const camOpts = { ppu: 4.45, pos: [48, 150, 160], target: [0, 2, -6] };
-const BOX = { x: 64, y: 26, z: 52, cy: -12, cz: -1 };
-
-function cbct(scene) {
-  const g = new THREE.BoxGeometry(BOX.x, BOX.y, BOX.z);
-  const fill = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xc4cbc0, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.BackSide }));
-  fill.position.set(0, BOX.cy, BOX.cz); scene.add(fill);
-  const e = new THREE.LineSegments(new THREE.EdgesGeometry(g), new THREE.LineBasicMaterial({ color: C.ink, transparent: true, opacity: 0.5 }));
-  e.position.copy(fill.position); scene.add(e);
+const P = { x: 28, y: 40, w: 904, h: 452 };
+// ---- horseshoe slab that follows the lower arch ----
+const A = 23.5, B = 35, cz = -B * 0.55, PHI = 1.72;
+function horseshoe(half, y0, y1, { bevel = 0.5, grow = 0 } = {}) {
+  const n = 90, side = s => Array.from({ length: n + 1 }, (_, i) => {
+    const f = -PHI + 2 * PHI * i / n, nx = Math.sin(f) / A, nz = Math.cos(f) / B, l = Math.hypot(nx, nz), h = (half + 1.5 * Math.pow(Math.abs(f) / PHI, 2)) * s + grow * s - bevel * s;
+    return new THREE.Vector2(A * Math.sin(f) + nx / l * h, -(B * Math.cos(f) + cz + nz / l * h));
+  });
+  const o = side(1), q = side(-1).reverse(), cap = (a, b, dir) => { const m = a.clone().add(b).multiplyScalar(0.5), r = a.distanceTo(b) / 2, a0 = Math.atan2(a.y - m.y, a.x - m.x); return Array.from({ length: 13 }, (_, i) => new THREE.Vector2(m.x + r * Math.cos(a0 + dir * Math.PI * (i + 1) / 14), m.y + r * Math.sin(a0 + dir * Math.PI * (i + 1) / 14))); };
+  const dir = 1, pts = [...o, ...cap(o.at(-1), q[0], dir), ...q, ...cap(q.at(-1), o[0], dir)];
+  const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: y1 - y0 - 2 * bevel + 2 * grow, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 5, curveSegments: 1 });
+  g.rotateX(-Math.PI / 2); g.translate(0, y0 + bevel - grow, 0); return g;
 }
-const gray = clay(0xb1b7ae, { roughness: 0.85 });
-function cbctTeeth(scene, crownMat = gray) {
-  const root = new THREE.Mesh(A.archGeometry('lower', { part: 'root' }), gray); scene.add(root);
-  const crown = new THREE.Mesh(A.archGeometry('lower', { part: 'crown' }), crownMat); scene.add(crown);
-  outline(crown, { width: 0.16, opacity: 0.85 });
-}
-function ios({ opacity } = {}) {
-  const m = new THREE.Mesh(A.archGeometry('lower', { part: 'crown', inflate: 0.1 }),
-    new THREE.MeshPhysicalMaterial({ color: IOS, roughness: 0.5, clearcoat: 0.2, side: THREE.DoubleSide,
-      transparent: opacity != null, opacity: opacity ?? 1, depthWrite: opacity == null }));
-  if (opacity == null) outline(m, { width: 0.16 });
-  return m;
-}
-const W = 410, H = 500, TOPY = 0;
+const solid = (half, y0, y1, color, o = {}) => {
+  const g = new THREE.Group(), m = new THREE.Mesh(horseshoe(half, y0, y1, o), clay(color, { roughness: 0.85 })); g.add(m);
+  const k = new THREE.Mesh(horseshoe(half, y0, y1, { ...o, grow: 0.22 }), new THREE.MeshBasicMaterial({ color: C.ink, side: THREE.BackSide })); g.add(k); return g;
+};
+const Gc = archGeometry('lower', { part: 'crown' });
+const crowns = color => { const m = new THREE.Mesh(Gc, clay(color, { roughness: 0.62 })); const k = outline(m, { width: 0.24 }); Object.assign(k.material, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 600 }); return m; };
+const GUM = 0xe39c82, IVORY = 0xfbf2e0;
+const ios = () => { const g = new THREE.Group(); g.add(solid(6.6, -17.5, -7.4, GUM, { bevel: 2.2 }), crowns(IVORY)); return g; };
+const cbct = crown => { const g = new THREE.Group(); for (let i = 0; i < 5; i++) g.add(solid(7.4, -11.8 - i * 4.1, -8.6 - i * 4.1, [0xefe9d8, 0xcfdcc7][i % 2], { bevel: 0.45 })); g.add(crowns(crown)); return g; };
 
-// left: labeled scans — the supplied transform drops the IOS crowns into CBCT and marks the crown support
-const rL = renderer({ x: 0, y: TOPY, w: W, h: H }), sL = new THREE.Scene(); lights(sL, { key: [-3, 8, 4] });
-cbct(sL); cbctTeeth(sL, clay(SUPPORT, { roughness: 0.7 }));
-const camL = ortho(rL, camOpts);
-const LP = [-15, 36, -2]; const lifted = ios(); lifted.position.set(...LP); lifted.rotation.set(0.16, 0.42, -0.12); lifted.scale.setScalar(0.5); sL.add(lifted);
-rL.render(sL, camL);
-
-// right: new scans — predicted support narrows the search; ICP candidates are ranked
-const rR = renderer({ x: 550, y: TOPY, w: W, h: H }), sR = new THREE.Scene(); lights(sR, { key: [-3, 8, 4] });
-cbct(sR); cbctTeeth(sR);
-sR.add(new THREE.Mesh(A.archGeometry('lower', { part: 'crown', inflate: 1.3 }), new THREE.MeshBasicMaterial({ color: SUPPORT, transparent: true, opacity: 0.42, depthWrite: false })));
-const camR = ortho(rR, camOpts);
-rR.render(sR, camR);
-const sR2 = new THREE.Scene(); lights(sR2, { key: [-3, 8, 4] });
-const GP = [15, 36, -2]; const ghost = ios({ opacity: 0.3 }); ghost.position.set(...GP); ghost.rotation.set(0.16, -0.5, 0.12); ghost.scale.setScalar(0.5); sR2.add(ghost);
-const fit = ios(); fit.traverse(o => { if (o.material) { o.material.depthTest = false; } }); fit.renderOrder = 2; sR2.add(fit);
-rR.autoClear = false; rR.render(sR2, camR);
-// middle: semi-supervised 3D U-Net
-const ux = 480, uy = 262;
-const lv = [56, 40, 26, 16];
-lv.forEach((h, k) => {
-  const y = uy - 34 + k * 30;
-  for (const s of k < 3 ? [-1, 1] : [0]) {
-    const x = ux + s * (52 - k * 14);
-    el('rect', { x: x - 6, y: y - h / 2, width: 12, height: h, rx: 3, fill: k === 3 ? '#35664c' : '#6fa27c', stroke: '#35664c', 'stroke-width': 1.2 });
-  }
-  if (k < 3) path(`M${ux - 40 + k * 14} ${y} H ${ux + 40 - k * 14}`, { stroke: 'var(--green)', width: 1.4, dash: '3 4', opacity: 0.8 });
+function scene(rect, ppu, target, build) {
+  const r = renderer(rect), s = new THREE.Scene(); lights(s, { key: [-40, 120, 90], intensity: 0.98 }); s.add(new THREE.AmbientLight(0xfff6ea, 0.35)); build(s);
+  const cam = ortho(r, { ppu, pos: [target[0] + 42, target[1] + 125, target[2] + 160], target }); r.render(s, cam);
+  return p => project(r, cam, p);
+}
+const LIFT = 30;
+const mid = scene({ x: 246, y: 0, w: 400, h: 520 }, 5.1, [0, 2.2, 0], s => {
+  const top = ios(); top.position.y = LIFT; s.add(top);
+  s.add(cbct(0x78b886));                                        // crown support, predicted inside the CBCT volume
 });
-text('3D U-Net', ux, uy + 106, { size: 25 });
-text('+ 300 unlabeled', ux - 10, uy + 136, { cls: 'lbl-sm', size: 19 });
-// self-training: a small loop beside the unlabeled count
-path(`M${ux + 96} ${uy + 128} a 11 11 0 1 1 -8 -10`, { stroke: 'var(--coral)', width: 2, head: 'coral' });
+const end = scene({ x: 608, y: 78, w: 320, h: 440 }, 3.8, [0, -7, 0], s => {
+  s.add(cbct(IVORY)); s.add(solid(6.9, -12.2, -7.2, GUM, { bevel: 1.6 }));
+});
 
-// flow + labels
-arrow(392, 262, 422, 262); arrow(538, 262, 568, 262);
-text('Known transform', 205, 520); text('→ crown support', 205, 552, { cls: 'lbl-sm' });
-text('Predicted support', 755, 520); text('→ transform', 755, 552, { cls: 'lbl-sm' });
-// T*: the supplied transform drops the scan into the volume
-const a0 = project(rL, camL, [LP[0] - 15, LP[1] - 2, LP[2] + 2]), a1 = project(rL, camL, [-21, 1, -4]);
-path(`M${a0[0] - 6} ${a0[1]} Q ${a1[0] - 40} ${(a0[1] + a1[1]) / 2} ${a1[0] - 8} ${a1[1] - 6}`, { stroke: 'var(--coral)', width: 2.3, dash: '6 6', head: 'coral' });
-text('T*', a1[0] - 62, (a0[1] + a1[1]) / 2 + 10, { cls: 'hand', size: 32 });
-// ICP + ranking: from a candidate pose to the chosen one
-const b0 = project(rR, camR, [GP[0] + 15, GP[1] - 2, GP[2] + 2]), b1 = project(rR, camR, [22, 13, -6]);
-path(`M${b0[0] + 8} ${b0[1] + 4} Q ${Math.max(b0[0], b1[0]) + 34} ${(b0[1] + b1[1]) / 2} ${b1[0] + 6} ${b1[1]}`, { stroke: 'var(--coral)', width: 2.3, dash: '6 6', head: 'coral' });
-{ const q = project(rR, camR, [GP[0], GP[1] + 6, GP[2] - 16]); text('ICP + rank', q[0], q[1] - 18, { cls: 'hand', size: 28 }); }
+// ---- backdrop panel under the canvases ----
+const bg = document.createElement('div'); Object.assign(bg.style, { position: 'absolute', left: P.x + 'px', top: P.y + 'px', width: P.w - 2.4 + 'px', height: P.h - 2.4 + 'px', borderRadius: '20px', background: '#eef1e6', border: '1.2px solid #d3d9c9' }); stage.prepend(bg);
+
+// ---- training decks: axial slices, with and without crown labels ----
+const teeth = layout('lower');
+function deck(x, y, { n, labeled, s = 134 }) {
+  for (let i = n - 1; i >= 0; i--) {
+    const g = el('g', { transform: `translate(${x + i * 7} ${y - i * 7}) rotate(${-2 + i * 0.6} ${s / 2} ${s / 2})` });
+    el('rect', { x: 0, y: 0, width: s, height: s, rx: 9, fill: '#fffdf8', stroke: 'var(--ink)', 'stroke-width': 1.5 }, g);
+    if (i) continue;
+    el('rect', { x: 7, y: 7, width: s - 14, height: s - 14, rx: 5, fill: '#1f3f31' }, g);
+    const k = 1.95, ox = s / 2, oy = s / 2 + 4.4 * k;
+    const pt = f => [ox + A * Math.sin(f) * k, oy + (B * Math.cos(f) + cz) * k];
+    let d = ''; for (let j = 0; j <= 40; j++) { const p = pt(-1.75 + 3.5 * j / 40); d += (j ? 'L' : 'M') + p.map(v => v.toFixed(1)).join(' '); }
+    el('path', { d, fill: 'none', stroke: '#5d8a6d', 'stroke-width': 27, 'stroke-linecap': 'round' }, g);
+    el('path', { d, fill: 'none', stroke: '#3c6650', 'stroke-width': 22, 'stroke-linecap': 'round' }, g);
+    for (const t of teeth) {
+      const a = Math.atan2(t.tangent.z, t.tangent.x) * 180 / Math.PI, cx = ox + t.pos.x * k, cy = oy + t.pos.z * k;
+      el('rect', { x: cx - t.t.w * 0.46 * k, y: cy - t.t.d * 0.44 * k, width: t.t.w * 0.92 * k, height: t.t.d * 0.88 * k, rx: 3.2 * k * (t.t.kind === 'm' ? 1 : 0.85), transform: `rotate(${a} ${cx} ${cy})`, fill: labeled ? '#8fd09c' : '#d5dccb', stroke: labeled ? '#e8a48c' : 'none', 'stroke-width': 2.2 }, g);
+    }
+  }
+}
+deck(52, 84, { n: 3, labeled: true }); deck(52, 296, { n: 6, labeled: false });
+text('30 labeled', 52, 248, { anchor: 'start', size: 23 }); text('300 unlabeled', 52, 460, { anchor: 'start', size: 23 });
+const c0 = mid([-31, -6, -10]);                                 // the decks teach the network where crowns are in CBCT
+path(`M216 150 C 262 160, 236 ${c0[1] - 26}, ${c0[0] - 6} ${c0[1] - 5}`, { stroke: 'var(--green)', width: 2.6, head: 'green' });
+path(`M230 372 C 262 366, 240 ${c0[1] + 34}, ${c0[0] - 6} ${c0[1] + 8}`, { stroke: 'var(--green)', width: 2.6, head: 'green' });
+
+// candidate poses, ranked
+const CAND = [[-24, -3, 2], [14, 3, -2], [0, 0, 0], [38, 2, 3]];
+CAND.forEach(([rot, dx, dy], i) => {
+  const x = 672 + i * 69, y = 92, best = i === 2, k = 0.68;
+  let d = ''; for (let j = 0; j <= 30; j++) { const f = -1.7 + 3.4 * j / 30; d += `${j ? 'L' : 'M'}${(A * Math.sin(f) * k).toFixed(1)} ${((B * Math.cos(f) + cz + 4) * k).toFixed(1)}`; }
+  el('rect', { x: x - 27, y: y - 27, width: 54, height: 54, rx: 9, fill: best ? '#cfe3cb' : '#fffdf8', stroke: best ? 'var(--green)' : '#c5cdbc', 'stroke-width': best ? 2.2 : 1.4 });
+  const g = el('g', { transform: `translate(${x} ${y})` });
+  el('path', { d, fill: 'none', stroke: '#b9c7b3', 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+  el('path', { d, fill: 'none', stroke: '#d17e5f', 'stroke-width': 3.6, 'stroke-linecap': 'round', opacity: best ? 1 : 0.75, transform: `translate(${dx} ${dy}) rotate(${rot})` }, g);
+  if (best) { el('circle', { cx: x + 25, cy: y - 25, r: 10, fill: '#35664c' }); path(`M${x + 20.5} ${y - 25} l3.4 3.6 l6 -7`, { stroke: '#fffdf8', width: 2.4 }); }
+});
+path('M810 130 V 160', { stroke: 'var(--green)', width: 2.6, head: 'green' });
+
+[[134, 'Learn', '3D U-Net finds crowns'], [446, 'Match', 'scan drops onto the crowns'], [776, 'Aligned', 'the best-ranked pose wins']].forEach(([x, a, b]) => { text(a, x, 545); text(b, x, 577, { cls: 'lbl-sm', size: 19 }); });
 done();
 </script></body></html>

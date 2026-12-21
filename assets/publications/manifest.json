@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-21",
   "purpose": "Schematic figures explaining each paper's method. They are drawn for this site and are not paper figures or experimental results.",
   "source": "figures/ (HTML + three.js 0.187.0 + SVG); render with `node figures/render.cjs`.",
   "webExport": "1920 × 1280 WebP (3:2), quality 0.86, encoded in Chrome.",
@@ -21,19 +21,19 @@
       "file": "registration.webp",
       "figure": "figures/registration.html",
       "paper": "https://hal.science/hal-05732950/document",
-      "shows": "Lower dental arch in a CBCT volume. A known transform T* turns the intraoral scan into crown support labels; a 3D U-Net is trained with 300 unlabeled cases; predicted support guides ICP and ranking for new scans."
+      "shows": "Learn: 30 labeled and 300 unlabeled CBCT cases train a 3D U-Net to predict crown support. Match: an intraoral scan (coral gum, ivory crowns) above a sliced CBCT volume with the predicted crowns in green. Aligned: candidate poses are ranked and the best one is kept. Teeth are procedural geometry."
     },
     {
       "file": "tooth-reconstruction.webp",
       "figure": "figures/tooth-reconstruction.html",
       "paper": "https://hal.science/hal-05538420/document",
-      "shows": "An intraoral-scan crown is registered onto a CBCT root; a pretrained DeepSDF model fits its latent code z to the fused points across the seam; the output is one complete incisor. The tooth is procedural geometry, not patient data."
+      "shows": "A jaw cut open along the gum line, which separates what each scan sees: the intraoral scanner captures the crown, CBCT the root. DeepSDF level sets surround the fused points while the latent code z is tuned; the result is one closed incisor. Procedural drawing, not patient data."
     },
     {
       "file": "ms-segmentation.webp",
       "figure": "figures/ms-segmentation.html",
       "paper": "https://hal.science/hal-04767216/file/IEEE-ICSP.pdf",
-      "shows": "A procedurally drawn FLAIR slice (no patient data) with a zoomed periventricular region, segmented by nnU-Net, UNeXt and YOLOv9 against dashed expert outlines. Dice values (0.76, 0.79, 0.57) are the averages reported in the paper; the drawn masks are illustrative."
+      "shows": "A procedural FLAIR slice (cortex folded by differential line growth, no patient data) and three magnified views of one lesion cluster for nnU-Net, UNeXt and YOLOv9 against dashed expert outlines. Rim length encodes Dice (0.76, 0.79, 0.57), the averages reported in the paper; the drawn masks are illustrative."
     }
   ]
 }

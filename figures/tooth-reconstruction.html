@@ -2,104 +2,133 @@
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script></head>
 <body><div id="stage"></div>
 <script type="module">
-import { THREE, C, hex, renderer, ortho, lights, clay, outline, project, text, path, arrow, el, rng, done, stage } from './lib.js';
-import * as T from './tooth.js';
+// One jaw cut open along the gum line: the scanner sees what is above it, CBCT what is below.
+import { svg, text, path, arrow, el, rng, done } from './lib.js';
 
-const PPU = 13.2, CY = 300, YAW = -0.22;
-const r = renderer(); const scene = new THREE.Scene(); lights(scene, { key: [-5, 7, 6] });
-const cam = ortho(r, { ppu: PPU, pos: [0, 24, 200], target: [0, 0, 0] });
-const X = sx => (sx - 480) / PPU, Y0 = (320 - CY) / PPU + 1.2;
-function place(obj, sx, { dy = 0, s = 1, yaw = YAW } = {}) {
-  obj.position.set(X(sx), Y0 + dy, 0); obj.rotation.y = yaw; obj.scale.setScalar(s); scene.add(obj); return obj;
+const P = { x: 28, y: 40, w: 904, h: 452 }, S = 13, NY = 270;           // panel, px per mm, neck (gum) height
+const X = { scan: 170, fit: 480, full: 790 }, GHOSTS = [15, 325, 635, 945];
+const INK = 'var(--ink)';
+const defs = el('defs');
+el('rect', { x: P.x, y: P.y, width: P.w, height: P.h, rx: 20 }, el('clipPath', { id: 'panel' }, defs));
+el('rect', { x: P.x, y: P.y, width: P.w, height: P.h, rx: 20, fill: '#eef1e6' });
+const G = el('g', { 'clip-path': 'url(#panel)' });
+
+// ---- tooth outline (mm, y up, 0 = neck) ----
+const SEG = [[-3.5, 10.2], ['L', 3.4, 10.4], ['C', 4.3, 10.45, 4.62, 9.7, 4.6, 8.6], ['C', 4.55, 5.6, 3.35, 2.7, 3.1, 0], ['C', 2.9, -4.2, 2.3, -9, 1.15, -11.9],
+  ['C', 0.6, -13.4, -0.55, -13.4, -1.0, -12.0], ['C', -2.2, -9, -2.9, -4.2, -3.1, 0], ['C', -3.35, 2.7, -4.6, 5.4, -4.55, 8.3], ['C', -4.5, 9.6, -4.3, 10.15, -3.5, 10.2]];
+const toothD = (cx, k = [1, 1, 1]) => {                                // k: width, crown height, root length
+  const q = (x, y) => `${(cx + x * S * k[0]).toFixed(2)} ${(NY - y * S * (y > 0 ? k[1] : k[2])).toFixed(2)}`;
+  return SEG.map((s, i) => { if (!i) return 'M' + q(...s); const [c, ...v] = s; const o = []; for (let j = 0; j < v.length; j += 2) o.push(q(v[j], v[j + 1])); return c + o.join(', '); }).join(' ') + ' Z';
+};
+const probe = el('path', { d: toothD(0), fill: 'none' }, defs), L = probe.getTotalLength();
+const poly = Array.from({ length: 900 }, (_, i) => probe.getPointAtLength(i / 900 * L));
+const span = y => { let a = 1e9, b = -1e9; for (let i = 0; i < 900; i++) { const p = poly[i], q = poly[(i + 1) % 900]; if ((p.y - y) * (q.y - y) <= 0 && p.y !== q.y) { const x = p.x + (q.x - p.x) * (y - p.y) / (q.y - p.y); a = Math.min(a, x); b = Math.max(b, x); } } return [a, b]; };
+const TOP = NY - 10.3 * S, APEX = NY + 13 * S;
+
+// ---- jaw: bone, then gum with a scalloped margin ----
+const xs = [...GHOSTS, ...Object.values(X)].sort((a, b) => a - b), xe = [xs[0] - 155, ...xs, xs.at(-1) + 155];
+const wave = (dip, rise) => { let d = `M${xe[0]} ${NY + dip}`; for (let i = 1; i < xe.length; i++) { const a = xe[i - 1], b = xe[i]; d += ` C ${a + 46} ${NY + dip}, ${(a + b) / 2 - 26} ${NY + rise}, ${(a + b) / 2} ${NY + rise} S ${b - 46} ${NY + dip}, ${b} ${NY + dip}`; } return d; };
+const close = ` L ${xe.at(-1)} 520 L ${xe[0]} 520 Z`;
+el('path', { d: wave(6, -44) + close, fill: '#e8b6a2' }, G);
+el('path', { d: wave(6, -44), fill: 'none', stroke: INK, 'stroke-width': 1.8 }, G);
+el('path', { d: wave(20, -30), fill: 'none', stroke: '#fffdf8', 'stroke-width': 3, opacity: 0.45, 'stroke-linecap': 'round' }, G);
+el('path', { d: wave(44, 4) + close, fill: '#efe7d4', stroke: INK, 'stroke-width': 1.6 }, G);
+const R = rng(5);
+for (let i = 0, n = 0; i < 4000 && n < 200; i++) {                      // trabecular bone
+  const x = P.x + R() * P.w, y = NY + 40 + R() * 182, a = 3 + R() * 5.5; n++;
+  el('ellipse', { cx: x, cy: y, rx: a, ry: a * (0.45 + R() * 0.3), transform: `rotate(${R() * 180} ${x} ${y})`, fill: '#dccfb2', opacity: 0.75 }, G);
 }
-const coral = new THREE.MeshPhysicalMaterial({ color: 0xc9704f, roughness: 0.45, clearcoat: 0.25, side: THREE.DoubleSide });
-const grayM = clay(0xa9b0a6, { flatShading: true, roughness: 0.92 });
 
-// 1 · register IOS crown onto the CBCT root (exploded)
-const S1 = 150, GAP = 2.6;
-const hc = new THREE.Mesh(T.crown({ nu: 160 }), coral); outline(hc, { width: 0.085 });
-const crownG = new THREE.Group(); crownG.add(hc); place(crownG, S1, { dy: GAP * 0.5 + 0.1 });
-const hr = new THREE.Mesh(T.voxelTooth({ yTop: 0.9 }), grayM); outline(hr, { width: 0.1, geometry: T.toothBand(T.APEX, 0.9, { inflate: 0.42 }) });
-const rootG = new THREE.Group(); rootG.add(hr); place(rootG, S1, { dy: -GAP * 0.5 });
+// ---- neighbours, kept quiet ----
+for (const x of GHOSTS) {
+  el('path', { d: toothD(x), fill: '#f7f2e6', stroke: INK, 'stroke-width': 1.4, 'stroke-opacity': 0.32 }, G);
+  path(`M${x - 3.1 * S} ${NY} Q ${x} ${NY + 26} ${x + 3.1 * S} ${NY}`, { width: 1.3, opacity: 0.2, parent: G });
+}
 
-// 3 · complete tooth
-const fm = new THREE.Mesh(T.enamelColors(T.fullTooth({ nu: 180, nv: 200 })),
-  new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.5 }));
-outline(fm, { width: 0.075 });
-const fin = new THREE.Group(); fin.add(fm); place(fin, 812);
-r.render(scene, cam);
-
-// modality tags beside stage 1
-const tagC = project(r, cam, [X(S1) - 4.6, Y0 + GAP * 0.5 + 6.2, 0]);
-const tagR = project(r, cam, [X(S1) - 3.6, Y0 - GAP * 0.5 - 5.5, 0]);
-text('IOS', tagC[0] - 12, tagC[1] + 9, { anchor: 'end' });
-text('CBCT', tagR[0] - 12, tagR[1] + 9, { anchor: 'end' });
-text('crown', tagC[0] - 12, tagC[1] + 35, { anchor: 'end', cls: 'lbl-sm' });
-text('root', tagR[0] - 12, tagR[1] + 35, { anchor: 'end', cls: 'lbl-sm' });
-// register arrow between the parts
-const gTop = project(r, cam, [X(S1) + 5.4, Y0 + GAP * 0.5 + 2.6, 0]), gBot = project(r, cam, [X(S1) + 5.4, Y0 - GAP * 0.5 - 1.2, 0]);
-path(`M${gTop[0] + 8} ${gTop[1]} q 22 ${(gBot[1] - gTop[1]) / 2} 0 ${gBot[1] - gTop[1]}`, { stroke: 'var(--coral)', width: 2.2, head: 'coral', dash: '5 5' });
-
-// 2 · DeepSDF panel (2D signed-distance slice)
-const P = { x: 330, y: 96, w: 300, h: 408 }, PP = 10.4;
-const pcx = P.x + 126, pcy = CY - 4;
-const poly = T.frontOutline(280);
-const cv = document.createElement('canvas'); cv.width = P.w * 2; cv.height = P.h * 2;
-Object.assign(cv.style, { position: 'absolute', left: P.x + 'px', top: P.y + 'px', width: P.w + 'px', height: P.h + 'px', borderRadius: '18px' });
-stage.insertBefore(cv, stage.querySelector('svg.overlay'));
-const g = cv.getContext('2d'); const img = g.createImageData(cv.width, cv.height);
-const mix = (a, b, t) => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t);
-const rgb = h => [h >> 16 & 255, h >> 8 & 255, h & 255];
-const bg = rgb(0xeef1e6), in0 = rgb(0xb6cfae), in1 = rgb(0x57856a), out0 = rgb(0xf0c9b6), lineIn = rgb(0xffffff), lineOut = rgb(0xbe654b);
-function sdf(px, py) {
-  let best = 1e9, inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [x1, y1] = poly[j], [x2, y2] = poly[i];
-    if ((y2 > py) !== (y1 > py) && px < (x1 - x2) * (py - y2) / (y1 - y2) + x2) inside = !inside;
-    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)));
-    const ex = px - x1 - t * dx, ey = py - y1 - t * dy, d = ex * ex + ey * ey; if (d < best) best = d;
+// ---- 1 · two partial scans ----
+{
+  const cx = X.scan, c = 8, NX = 21, NR = 25, W = { x: cx - NX / 2 * c, y: NY - 18, w: NX * c, h: NR * c };
+  const g = el('g', {}, G), VR = rng(9);
+  const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(1 + i, 2), 16) * (1 - t) + parseInt(b.substr(1 + i, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+  const inside = (x, y) => { if (y > APEX) return false; const [a, b] = span(y); return x > a && x < b; };
+  for (let i = 0; i < NX; i++) for (let j = 0; j < NR; j++) {
+    const x = W.x + i * c, y = W.y + j * c, mx = x + c / 2 - cx, my = y + c / 2, tooth = my > NY + 4 && inside(mx, my), t = VR();
+    el('rect', { x, y, width: c + 0.4, height: c + 0.4, fill: tooth ? mix('#8fa596', '#aebdae', t) : my < NY + 34 ? mix('#d9b9a8', '#e6cdbf', t) : mix('#d5d5c4', '#e6e3d3', t) }, g);
+    if (tooth) for (const [dx, dy, d] of [[-1, 0, `M${x} ${y} v${c}`], [1, 0, `M${x + c} ${y} v${c}`], [0, 1, `M${x} ${y + c} h${c}`], [0, -1, `M${x} ${y} h${c}`]]) {
+      const ny = my + dy * c; if (!(ny > NY + 4 && inside(mx + dx * c, ny))) g.edges = (g.edges || '') + d;
+    }
   }
-  return inside ? -Math.sqrt(best) : Math.sqrt(best);
-}
-const ycen = (T.APEX + T.TOP) / 2;
-for (let j = 0; j < cv.height; j++) for (let i = 0; i < cv.width; i++) {
-  const sx = P.x + i / 2, sy = P.y + j / 2;
-  const d = sdf((sx - pcx) / PP, ycen - (sy - pcy) / PP);
-  let c = d < 0 ? mix(in0, in1, Math.pow(Math.min(1, -d / 3.2), 0.85)) : mix(out0, bg, Math.pow(Math.min(1, d / 10), 0.65));
-  const f = Math.abs(d), k = Math.abs(f - Math.round(f)) * PP * 2;
-  if (Math.round(f) > 0 && f < 9.5) c = mix(c, d < 0 ? lineIn : lineOut, Math.max(0, 1 - Math.max(0, k - 0.9)) * (d < 0 ? 0.25 : 0.34 * (1 - f / 9.5)));
-  const o = (j * cv.width + i) * 4; img.data.set([c[0], c[1], c[2], 255], o);
-}
-g.putImageData(img, 0, 0);
-el('rect', { x: P.x + .5, y: P.y + .5, width: P.w - 1, height: P.h - 1, rx: 18, fill: 'none', stroke: '#d3d9c9', 'stroke-width': 1.2 });
-const toS = ([mx, my]) => [pcx + mx * PP, pcy - (my - ycen) * PP];
-path('M' + poly.map(p => toS(p).map(v => v.toFixed(1)).join(' ')).join(' L') + ' Z', { stroke: 'var(--ink)', width: 2.5 });
-// samples of the rough hybrid proxy: IOS crown points + inflated CBCT root points with a step at the seam
-const R = rng(5); let seamPt = null;
-for (let k = 4; k < poly.length; k += 13) {
-  const [mx, my] = poly[k], crown = my > T.cej(0) - 0.2, side = Math.sign(mx) || 1;
-  const nearSeam = !crown && my > T.cej(0) - 4;
-  const off = crown ? (R() - 0.5) * 0.3 : (nearSeam ? 0.75 : 0.5) + (R() - 0.5) * 0.4;
-  const [sx, sy] = toS([mx + side * off, my]);
-  if (!crown && side > 0 && (!seamPt || sy < seamPt[1])) seamPt = [sx, sy];
-  el('circle', { cx: sx, cy: sy, r: 3.4, fill: crown ? '#c9704f' : '#8d958c', stroke: '#fffdf8', 'stroke-width': 1.2 });
-}
-// latent code z with an optimisation loop
-const zy = P.y + P.h - 50, zx0 = P.x + 52, shades = [0x35664c, 0x7fa486, 0xb3cdab, 0x4e7d60, 0x9dbb98, 0x35664c, 0x6f9a7a, 0xc6d9bf];
-text('|i:z|', zx0 - 24, zy + 17, { size: 31 });
-shades.forEach((s, i) => el('rect', { x: zx0 + i * 16, y: zy, width: 13.5, height: 15, rx: 3, fill: hex(s) }));
-const lx = zx0 + 8 * 16 + 26, ly = zy + 7;
-path(`M${lx + 13} ${ly - 9} A 15 15 0 1 1 ${lx - 3} ${ly - 14}`, { stroke: 'var(--coral)', width: 2.3, head: 'coral' });
-text('fit z', lx + 26, ly + 9, { cls: 'hand', anchor: 'start' });
-// seam note
-if (seamPt) {
-  path(`M${seamPt[0] + 8} ${seamPt[1] + 2} q 34 4 46 34`, { stroke: 'var(--coral)', width: 1.9, tail: 'coral' });
-  text('seam', seamPt[0] + 58, seamPt[1] + 64, { cls: 'hand' });
+  path(g.edges, { width: 1.8, parent: G });
+  el('rect', { x: W.x, y: W.y, width: W.w, height: W.h, rx: 3, fill: 'none', stroke: INK, 'stroke-width': 1.8 }, G);
+  // crown from the intraoral scan: a fine mesh, a little off the root
+  const lift = el('g', { transform: `translate(3 -12) rotate(-3 ${cx} ${NY})` }, G);
+  const cp = el('clipPath', { id: 'crown' }, defs);
+  el('path', { d: `M${cx - 90} ${TOP - 20} H ${cx + 90} V ${NY} H ${cx + 3.1 * S} Q ${cx} ${NY + 26} ${cx - 3.1 * S} ${NY} H ${cx - 90} Z` }, cp);
+  const cs = el('clipPath', { id: 'crownShape' }, defs); el('path', { d: toothD(cx) }, cs);
+  const cg = el('g', { 'clip-path': 'url(#crown)' }, lift);
+  el('path', { d: toothD(cx), fill: '#d17e5f' }, cg);
+  const nv = 9, nu = 7, pt = (i, j) => { const y = Math.min(TOP + 2 + j * 17.5, NY + 22), [a, b] = span(Math.max(y, TOP + 3)); const u = (i + (j % 2 ? 0.5 : 0)) / nu; return [cx + a + (b - a) * Math.min(1, u), y]; };
+  let m = ''; for (let j = 0; j < nv; j++) for (let i = 0; i <= nu; i++) { const a = pt(i, j), b = pt(i + 1, j), d = pt(i, j + 1), e = pt(j % 2 ? i + 1 : i - 1, j + 1); m += `M${a} L${b} M${a} L${d} M${a} L${e} `; }
+  el('path', { d: m, fill: 'none', stroke: '#fffdf8', 'stroke-width': 0.9, opacity: 0.55, 'clip-path': 'url(#crownShape)' }, cg);
+  el('path', { d: toothD(cx), fill: 'none', stroke: INK, 'stroke-width': 2 }, cg);
+  path(`M${cx - 3.1 * S} ${NY} Q ${cx} ${NY + 26} ${cx + 3.1 * S} ${NY}`, { width: 2, parent: lift });
+  // scanner wand and its light
+  const lg = el('linearGradient', { id: 'beam', gradientUnits: 'userSpaceOnUse', x1: cx - 30, y1: 88, x2: cx + 14, y2: TOP + 74 }, defs);
+  el('stop', { offset: 0, 'stop-color': '#eed78b', 'stop-opacity': 0.95 }, lg); el('stop', { offset: 0.45, 'stop-color': '#f3e0a0', 'stop-opacity': 0.6 }, lg); el('stop', { offset: 1, 'stop-color': '#f3e0a0', 'stop-opacity': 0 }, lg);
+  el('path', { d: `M${cx - 46} 93 L${cx - 20} 82 L${cx + 78} ${TOP + 66} L${cx - 50} ${TOP + 92} Z`, fill: 'url(#beam)' }, G);
+  const w = el('g', { transform: `translate(${cx - 34} 84) rotate(26)` }, G);
+  el('rect', { x: -150, y: -17, width: 122, height: 32, rx: 12, fill: '#5f9a6e', stroke: INK, 'stroke-width': 1.8 }, w);
+  el('rect', { x: -60, y: -13, width: 82, height: 24, rx: 9, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.8 }, w);
+  el('rect', { x: -8, y: 7, width: 22, height: 7, rx: 3, fill: '#eed78b', stroke: INK, 'stroke-width': 1.5 }, w);
+  text('IOS', cx + 24, 84, { size: 25, anchor: 'start' });
+  const ct = text('CBCT', cx, W.y + W.h + 26, { size: 25, cls: 'lbl halo' }); ct.style.stroke = '#efe7d4';
 }
 
-// stage labels + flow
-const LY = 556;
-text('Register & fuse', S1, LY); text('DeepSDF fit', P.x + P.w / 2, LY); text('Complete tooth', 812, LY);
-const FY = CY - 40; arrow(256, FY, 316, FY); arrow(646, FY, 716, FY);
+// ---- 2 · signed distance field around the zero level ----
+{
+  const cx = X.fit, d = toothD(cx);
+  const field = el('g', {}, G);
+  for (let k = 7; k >= 1; k--) el('path', { d, fill: '#8fb68e', stroke: '#8fb68e', 'stroke-width': k * 18, 'stroke-linejoin': 'round', opacity: 0.12 }, field);
+  for (let k = 1; k <= 7; k++) {
+    const m = el('mask', { id: 'ring' + k, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: 960, height: 640 }, defs);
+    el('path', { d, fill: '#000', stroke: '#fff', 'stroke-width': k * 18 + 1.5, 'stroke-linejoin': 'round' }, m);
+    el('path', { d, fill: '#000', stroke: '#000', 'stroke-width': k * 18 - 1.5, 'stroke-linejoin': 'round' }, m);
+    el('rect', { x: 0, y: 0, width: 960, height: 640, fill: '#35664c', opacity: 0.62 - k * 0.065, mask: `url(#ring${k})` }, field);
+  }
+  const cp = el('clipPath', { id: 'inner' }, defs); el('path', { d }, cp);
+  const inn = el('g', { 'clip-path': 'url(#inner)' }, G);
+  el('path', { d, fill: '#4f8a62' }, inn);
+  ['#5f9a6e', '#78ab82', '#97c09a', '#bcd6b8'].forEach((c, i) => el('path', { d, fill: 'none', stroke: c, 'stroke-width': (4 - i) * 18, 'stroke-linejoin': 'round' }, inn));
+  el('path', { d, fill: 'none', stroke: INK, 'stroke-width': 2.8 }, G);
+  // the fused scan points the surface is fitted to
+  const DR = rng(3);
+  for (let i = 0; i < 900; i += 21) { const p = poly[i], up = p.y < NY + 2, o = up ? 0.5 : 4.5; const s = Math.sign(p.x) || 1;
+    el('circle', { cx: cx + p.x + s * (o + (DR() - 0.5) * (up ? 1 : 5)), cy: p.y + (DR() - 0.5) * (up ? 1 : 4), r: 4, fill: up ? '#d17e5f' : '#aebdae', stroke: INK, 'stroke-width': 1.2 }, G); }
+  // latent code as a small mixing desk
+  const c = el('g', { transform: `rotate(-2 ${cx} 86)` }, G);
+  el('rect', { x: cx - 74, y: 55, width: 148, height: 62, rx: 7, fill: '#5b6b5f', opacity: 0.16 }, c);
+  el('rect', { x: cx - 74, y: 52, width: 148, height: 62, rx: 7, fill: '#fffdf8', stroke: INK, 'stroke-width': 1.5 }, c);
+  text('|i:z|', cx - 52, 93, { size: 34, parent: c });
+  [0.3, 0.72, 0.45, 0.85, 0.2, 0.6].forEach((v, i) => { const x = cx - 24 + i * 16; el('path', { d: `M${x} 63 V 103`, stroke: '#c9d3c4', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, c); el('path', { d: `M${x} ${103 - 40 * v} V 103`, stroke: '#5f9a6e', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, c); el('circle', { cx: x, cy: 103 - 40 * v, r: 5.2, fill: '#d17e5f', stroke: INK, 'stroke-width': 1.4 }, c); });
+}
+
+// ---- 3 · one closed tooth ----
+{
+  const cx = X.full, d = toothD(cx);
+  const cp = el('clipPath', { id: 'whole' }, defs); el('path', { d }, cp);
+  const g = el('g', { 'clip-path': 'url(#whole)' }, G);
+  el('path', { d, fill: '#fffaf0' }, g);
+  el('path', { d: `M${cx - 80} ${NY + 2} Q ${cx} ${NY + 30} ${cx + 80} ${NY + 2} V 460 H ${cx - 80} Z`, fill: '#f3e3bd' }, g);
+  el('path', { d: `M${cx + 4.8 * S} ${TOP - 4} C ${cx + 2.9 * S} ${TOP + 30}, ${cx + 2.3 * S} ${NY - 40}, ${cx + 1.9 * S} ${NY} C ${cx + 1.5 * S} ${NY + 60}, ${cx + 0.8 * S} ${NY + 130}, ${cx} ${APEX + 4} H ${cx + 80} V ${TOP} Z`, fill: '#c9b98f', opacity: 0.32 }, g);
+  path(`M${cx - 2.9 * S} ${TOP + 22} C ${cx - 3.1 * S} ${TOP + 48}, ${cx - 2.6 * S} ${TOP + 70}, ${cx - 2.3 * S} ${TOP + 88}`, { stroke: '#fff', width: 7, parent: g });
+  el('path', { d, fill: 'none', stroke: INK, 'stroke-width': 2.4 }, G);
+  for (const [a, r0, r1] of [[-150, 74, 94], [-120, 84, 106], [-90, 84, 104], [-60, 84, 106], [-30, 74, 94]]) { const t = a * Math.PI / 180, oy = TOP + 62; path(`M${cx + r0 * Math.cos(t)} ${oy + r0 * Math.sin(t)} L${cx + r1 * Math.cos(t)} ${oy + r1 * Math.sin(t)}`, { stroke: '#d9a24a', width: 4, parent: G }); }
+}
+arrow(296, 86, 376, 86, { width: 2.6 }); arrow(582, 86, 670, 86, { width: 2.6 });
+el('rect', { x: P.x, y: P.y, width: P.w, height: P.h, rx: 20, fill: 'none', stroke: '#d3d9c9', 'stroke-width': 1.2 });
+
+[[X.scan, 'Two half views', 'crown from IOS, root from CBCT'], [X.fit, 'DeepSDF fit', 'tune z until it fits both'], [X.full, 'Complete tooth', 'closed surface, no seam']].forEach(([x, a, b]) => {
+  text(a, x, 545); text(b, x, 577, { cls: 'lbl-sm', size: 19 });
+});
 done();
 </script></body></html>
