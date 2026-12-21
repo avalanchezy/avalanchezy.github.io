@@ -1,8 +1,8 @@
 {
   "updated": "2026-12-21",
-  "purpose": "Schematic figures explaining each paper's method. They are drawn for this site and are not paper figures or experimental results.",
-  "source": "figures/ (HTML + three.js 0.187.0 + SVG); render with `node figures/render.cjs`.",
-  "webExport": "1920 × 1280 WebP (3:2), quality 0.86, encoded in Chrome.",
+  "purpose": "Schematic figures explaining each paper's method; they are not paper figures or experimental results. Entries with \"figure\" are drawn in code, the entry with \"prompt\" is AI-generated.",
+  "source": "figures/ (HTML + three.js 0.187.0 + SVG) for the code-drawn figures; render with `node figures/render.cjs`.",
+  "webExport": "Code-drawn: 1920 × 1280 WebP, quality 0.86, encoded in Chrome. AI-generated: 960 × 640 WebP, quality 86.",
   "palette": "Site palette: paper #f7f5ee, ink #293d35, green #35664c, coral #be654b, yellow #eed78b; DM Sans labels, Schoolbell hand annotations.",
   "images": [
     {
@@ -18,22 +18,11 @@
       "shows": "Local 3D chunks reconstructed from panoramic video sit on a 2D road map. A misplaced chunk is moved into its slot on the road by a planar yaw, shift and scale correction."
     },
     {
-      "file": "registration.webp",
-      "figure": "figures/registration.html",
-      "paper": "https://hal.science/hal-05732950/document",
-      "shows": "Learn: 30 labeled and 300 unlabeled CBCT cases train a 3D U-Net to predict crown support. Match: an intraoral scan (coral gum, ivory crowns) above a sliced CBCT volume with the predicted crowns in green. Aligned: candidate poses are ranked and the best one is kept. Teeth are procedural geometry."
-    },
-    {
       "file": "tooth-reconstruction.webp",
-      "figure": "figures/tooth-reconstruction.html",
       "paper": "https://hal.science/hal-05538420/document",
-      "shows": "A jaw cut open along the gum line, which separates what each scan sees: the intraoral scanner captures the crown, CBCT the root. DeepSDF level sets surround the fused points while the latent code z is tuned; the result is one closed incisor. Procedural drawing, not patient data."
-    },
-    {
-      "file": "ms-segmentation.webp",
-      "figure": "figures/ms-segmentation.html",
-      "paper": "https://hal.science/hal-04767216/file/IEEE-ICSP.pdf",
-      "shows": "A procedural FLAIR slice (cortex folded by differential line growth, no patient data) and three magnified views of one lesion cluster for nnU-Net, UNeXt and YOLOv9 against dashed expert outlines. Rim length encodes Dice (0.76, 0.79, 0.57), the averages reported in the paper; the drawn masks are illustrative."
+      "tool": "Built-in image_gen",
+      "created": "2026-10-02",
+      "prompt": "Use case: scientific-educational.\nAsset type: a NEW landscape 3:2 editorial method illustration for an academic publication card. This must explain the contribution of the paper \"High-Fidelity 3D Tooth Reconstruction by Fusing Intraoral Scans and CBCT Data via a Deep Implicit Representation\", not merely show two tooth parts joining.\n\nScientific content: IOS supplies a detailed crown; CBCT supplies complete root geometry. After registration, these form a rough hybrid proxy with a visible seam and uneven surface. This proxy becomes a geometric fitting target for a PRETRAINED INCISOR DeepSDF shape prior. Optimizing the latent shape code z fits a continuous implicit surface to the target. The output is one smooth, closed, complete incisor. The network weights are fixed during this fitting; do not depict training the network on this example.\n\nComposition: three clearly spaced regions, with the main visual emphasis on the CENTRAL fitting operation.\nLEFT, about 25% of canvas: two small aligned input forms, a muted terracotta detailed incisor crown without a root and a sage-gray full CBCT incisor with root, feeding a slightly larger two-color hybrid tooth below them. Its crown-root junction has a small visibly irregular seam. Label the inputs \"IOS\" and \"CBCT\", and the combined form \"Hybrid proxy\".\nCENTER, about 45% of canvas: a delicate translucent rounded rectangle contains a dashed/ghosted outline of the rough hybrid target overlaid with a smoothly continuous green implicit tooth surface. Several restrained nested signed-distance contours surround the tooth. A small curved optimization-loop arrow wraps around the latent fitting, labeled \"Optimize latent code z\". Above this panel place three SMALL faint incisor silhouettes representing the learned shape family, with a fine arrow into the fitting panel, labeled \"Pretrained DeepSDF prior\". The center must read as fitting a learned complete shape to scan evidence, not simple smoothing or direct stitching. An arrow comes in from the left hybrid proxy and another leaves toward the right final surface.\nRIGHT, about 23% of canvas: a single beautiful continuous complete incisor rendered in UNIFORM warm ivory with subtle forest-green contour shading, no two-color crown-root split, no seam, no fake numerical results. Label \"Complete surface\".\nNo overall title, no extra labels, only these six short English labels exactly. Use spacious dark-green sans-serif text, readable at thumbnail size; avoid clutter or tiny type.\n\nANATOMY IS CRITICAL: every upright incisor has its broad, nearly straight cutting/incisal edge at the TOP, facing away from the root. Crown sides taper DOWN toward a narrower cervical neck. The single elongated root extends DOWN from that neck to a tapered apex. Never put the broad scalloped cutting edge at the crown-root junction. Match crown-neck and root widths. The crown is roughly one third to two fifths of the total tooth length; the root occupies the remaining length. Use incisors, no multi-root molars.\n\nStyle: cohesive restrained scientific editorial illustration with softly shaded paper-like 3D forms, delicate stippling, warm ivory #f7f5ee background, forest green #35664c, muted sage and terracotta #be654b. Academic, precise and calm, matching a personal research notebook website. All stages are original conceptual drawings, not patient-specific experiments. No screenshots, metrics, clinical claims, hospital props, logos, watermarks or sci-fi holograms. Wide landscape 3:2 canvas."
     }
   ]
 }

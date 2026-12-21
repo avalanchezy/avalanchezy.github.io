@@ -37,7 +37,7 @@ async function main() {
 
             assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
             assert.match(await page.locator('.publication-item .paper-link').first().getAttribute('aria-label'), /NativeRefine/);
-            for (const [year, count, label] of [['2027', 1, '1 paper from 2027'], ['2026', 3, '3 papers from 2026'], ['2024', 1, '1 paper from 2024'], ['all', 5, '5 papers']]) {
+            for (const [year, count, label] of [['2027', 1, '1 paper from 2027'], ['2026', 2, '2 papers from 2026'], ['all', 3, '3 papers']]) {
                 await page.locator(`.filter-button[data-year="${year}"]`).click();
                 assert.equal(await page.locator('.publication-item:not([hidden])').count(), count);
                 assert.equal(await page.locator('#publication-count').innerText(), label);

@@ -18,7 +18,7 @@
     gtag('js', new Date());
     gtag('config', 'G-MLKLDHKZEE');
   </script>
-  <script src="translations.js?v=20261221" defer></script>
+  <script src="translations.js?v=20261221-2" defer></script>
   <script src="visitors-locales.js?v=20261219-en" defer></script>
   <script src="visitors.js?v=20261219-en" defer></script>
   <script src="script.js?v=20261219-en" defer></script>
@@ -218,15 +218,14 @@
 
     <section id="publications" data-page="publications" class="section-block publications-section" aria-labelledby="publications-title">
       <div class="section-topline reveal"><div class="section-heading"><p class="eyebrow section-index" data-i18n="publicationsIndex">04 / Publications</p><h2 id="publications-title" data-i18n="publicationsTitle">Ideas,<br><em>on paper.</em></h2></div><span class="handwritten papers-note" data-i18n="papersNote">a few things I've<br>been working on ↙</span></div>
-      <p class="publication-intro reveal" data-i18n="publicationIntro">From city streets to dental scans and brain MRI, I study how to reconstruct, align and understand 3D data.</p>
+      <p class="publication-intro reveal" data-i18n="publicationIntro">From city streets to dental scans, I study how to reconstruct, align and understand 3D data.</p>
       <div class="publication-toolbar reveal">
         <div class="publication-filters" role="group" aria-label="Filter publications by year" data-i18n-aria="filterLabel">
-          <button class="filter-button" type="button" data-year="all" aria-pressed="true"><span data-i18n="filterAll">All</span> <span class="filter-total">05</span></button>
+          <button class="filter-button" type="button" data-year="all" aria-pressed="true"><span data-i18n="filterAll">All</span> <span class="filter-total">03</span></button>
           <button class="filter-button" type="button" data-year="2027" aria-pressed="false">2027</button>
           <button class="filter-button" type="button" data-year="2026" aria-pressed="false">2026</button>
-          <button class="filter-button" type="button" data-year="2024" aria-pressed="false">2024</button>
         </div>
-        <p id="publication-count" class="publication-count" role="status">5 papers</p>
+        <p id="publication-count" class="publication-count" role="status">3 papers</p>
       </div>
       <div class="publication-list">
         <article class="publication-item reveal" data-year="2027">
@@ -248,25 +247,9 @@
             </div>
           </div>
         </article>
-        <article class="publication-item publication-winner reveal" data-year="2026">
-          <span class="publication-number" aria-hidden="true">03</span>
-          <figure class="publication-figure"><a class="publication-preview" href="assets/publications/registration.webp?v=20261221-fig" target="_blank" rel="noopener noreferrer" aria-label="View figure at full size (opens in a new tab)" data-i18n-aria="publicationPreviewAria"><img src="assets/publications/registration.webp?v=20261221-fig" alt="Diagram of RTR in three steps. Learn: 30 labeled and 300 unlabeled CBCT cases train a 3D U-Net to find tooth crowns. Match: an intraoral scan of the lower jaw hovers above a sliced CBCT volume whose predicted crowns are green. Aligned: candidate poses are ranked and the best one seats the scan on the volume." data-i18n-alt="paperRegistrationImageAlt" width="960" height="640" loading="lazy" decoding="async"><span class="publication-preview-caption"><span data-i18n="publicationPreviewLabel">Enlarge figure</span><span aria-hidden="true">↗</span></span></a></figure>
-          <div class="publication-content">
-            <div class="challenge-award">
-              <svg viewBox="0 0 32 36" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M10 3h12v9a6 6 0 0 1-12 0V3Z"/><path d="M10 6H5v4a7 7 0 0 0 7 7m10-11h5v4a7 7 0 0 1-7 7M16 18v7m-5 0h10l2 6H9l2-6Z"/></svg>
-              <div><strong data-i18n="challengeFirst">1st place</strong><span data-i18n="challengeScope">STSR 2026 · Task 2</span><small data-i18n="challengeRanking">Official hidden-test ranking</small></div>
-            </div>
-            <div class="publication-meta"><span class="publication-venue" lang="en">MICCAI 2026 · ODIN Challenge</span><span class="presentation-badge" data-i18n="presentationOral">Oral</span><span class="paper-topic" data-i18n="topicRegistration">Registration</span></div><h3 lang="en">Registration Teaches Registration: Transform-Derived Crown Guidance for Semi-Supervised CBCT–IOS Alignment</h3><p class="publication-authors" lang="en"><strong>Y Zhu</strong>, R Kechichian, R Richert, S Valette</p>
-            <p class="publication-summary" data-i18n="paperRegistrationSummary">RTR matches dental CT volumes to detailed intraoral surface scans by turning a small set of known alignments into weak crown annotations and expanding training with unlabeled cases. Predicted crown regions guide geometric alignment, while learned ranking and consistency between the two jaws select the final transforms.</p>
-            <div class="paper-links">
-              <a class="paper-link" href="https://hal.science/view/index/docid/5732950" target="_blank" rel="noopener noreferrer" aria-label="Read paper: Registration Teaches Registration on HAL" data-i18n-aria="paperRegistrationAria"><span data-i18n="readPaper">Read paper</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
-              <a class="paper-link" href="assets/posters/rtr-miccai-2026-poster.pdf" target="_blank" rel="noopener noreferrer" aria-label="View poster: Registration Teaches Registration at MICCAI 2026 (PDF)" data-i18n-aria="paperRegistrationPosterAria"><span data-i18n="viewPoster">View poster</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
-            </div>
-          </div>
-        </article>
         <article class="publication-item reveal" data-year="2026">
-          <span class="publication-number" aria-hidden="true">04</span>
-          <figure class="publication-figure"><a class="publication-preview" href="assets/publications/tooth-reconstruction.webp?v=20261221-fig" target="_blank" rel="noopener noreferrer" aria-label="View figure at full size (opens in a new tab)" data-i18n-aria="publicationPreviewAria"><img src="assets/publications/tooth-reconstruction.webp?v=20261221-fig" alt="Diagram of tooth reconstruction along a jaw cut open at the gum line. First, an intraoral scanner captures the crown above the gum and pixelated CBCT shows the root below it. Next, DeepSDF contour lines surround the fused points while sliders tune the latent code z. Last, one complete, seamless tooth." data-i18n-alt="paperReconstructionImageAlt" width="960" height="640" loading="lazy" decoding="async"><span class="publication-preview-caption"><span data-i18n="publicationPreviewLabel">Enlarge figure</span><span aria-hidden="true">↗</span></span></a></figure>
+          <span class="publication-number" aria-hidden="true">03</span>
+          <figure class="publication-figure"><a class="publication-preview" href="assets/publications/tooth-reconstruction.webp?v=20261221-original" target="_blank" rel="noopener noreferrer" aria-label="View figure at full size (opens in a new tab)" data-i18n-aria="publicationPreviewAria"><img src="assets/publications/tooth-reconstruction.webp?v=20261221-original" alt="Concept illustration: a rough crown–root hybrid guides fitting of a pretrained DeepSDF shape prior to produce a continuous, complete incisor." data-i18n-alt="paperReconstructionImageAlt" width="960" height="640" loading="lazy" decoding="async"><span class="publication-preview-caption"><span data-i18n="publicationPreviewLabel">Enlarge figure</span><span aria-hidden="true">↗</span></span></a></figure>
           <div class="publication-content"><div class="publication-meta"><span class="publication-venue" lang="en">ISBI 2026</span><span class="presentation-badge" data-i18n="presentationPoster">Poster</span><span class="paper-topic" data-i18n="topicReconstruction">3D reconstruction</span></div><h3 lang="en">High-Fidelity 3D Tooth Reconstruction by Fusing Intraoral Scans and CBCT Data via a Deep Implicit Representation</h3><p class="publication-authors" lang="en"><strong>Y Zhu</strong>, R Kechichian, R Richert, S Ikehata, S Valette</p>
             <p class="publication-summary" data-i18n="paperReconstructionSummary">We align and combine the detailed crown from an intraoral scan with the root from CBCT to form a rough hybrid model. For incisors, this model guides latent-code optimization in a pretrained DeepSDF shape model, replacing the rough join with a continuous, complete 3D tooth surface.</p>
             <div class="paper-links">
@@ -275,16 +258,8 @@
             </div>
           </div>
         </article>
-        <article class="publication-item reveal" data-year="2024">
-          <span class="publication-number" aria-hidden="true">05</span>
-          <figure class="publication-figure"><a class="publication-preview" href="assets/publications/ms-segmentation.webp?v=20261221-fig" target="_blank" rel="noopener noreferrer" aria-label="View figure at full size (opens in a new tab)" data-i18n-aria="publicationPreviewAria"><img src="assets/publications/ms-segmentation.webp?v=20261221-fig" alt="Diagram of the MS lesion comparison: a drawn FLAIR brain slice with bright lesions, and three magnified views of the same lesions outlined by nnU-Net (Dice 0.76), UNeXt (0.79) and YOLOv9 (0.57) against dashed expert outlines. The colored rim of each view shows its Dice score." data-i18n-alt="paperSegmentationImageAlt" width="960" height="640" loading="lazy" decoding="async"><span class="publication-preview-caption"><span data-i18n="publicationPreviewLabel">Enlarge figure</span><span aria-hidden="true">↗</span></span></a></figure>
-          <div class="publication-content"><div class="publication-meta"><span class="publication-venue" lang="en">ICSP 2024</span><span class="presentation-badge" data-i18n="presentationOral">Oral</span><span class="paper-topic" data-i18n="topicSegmentation">Segmentation</span></div><h3 lang="en">Comparative Analysis of Three Advanced Deep Learning Algorithms for Multiple Sclerosis Lesion Segmentation in FLAIR MRI</h3><p class="publication-authors" lang="en"><strong>Y Zhu</strong>, T Grenier, C Revol-Muller</p>
-            <p class="publication-summary" data-i18n="paperSegmentationSummary">We compare nnU-Net, UNeXt and YOLOv9 for outlining multiple sclerosis lesions in FLAIR brain MRI. The study examines how volumetric segmentation, a convolution–MLP model and detection-based segmentation handle the same task, using expert lesion masks as a reference for evaluation.</p>
-            <a class="paper-link" href="https://hal.science/hal-04767216/document" target="_blank" rel="noopener noreferrer" aria-label="Read paper: Comparative Analysis of Deep Learning Algorithms PDF" data-i18n-aria="paperSegmentationAria"><span data-i18n="readPaper">Read paper</span><span class="paper-arrow" aria-hidden="true">↗</span></a>
-          </div>
-        </article>
       </div>
-      <p class="publication-illustration-note" data-i18n="publicationIllustrationNote">Schematic figures drawn for this site. Select a figure to enlarge.</p>
+      <p class="publication-illustration-note" data-i18n="publicationIllustrationNote">Schematic figures; the tooth reconstruction one is AI-generated. Select a figure to enlarge.</p>
       <section class="talks-section reveal" aria-labelledby="talks-title">
         <h3 id="talks-title" data-i18n="talksTitle">Conference moments &amp; talks</h3>
         <section class="conference-album conference-album-single reveal" aria-labelledby="accv-title">

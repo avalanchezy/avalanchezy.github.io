@@ -10,9 +10,9 @@ The site is in English only. `translations.js` holds the English copy that `scri
 
 ## Illustrated publications
 
-The Publications view includes a short summary and a schematic figure for each of the five papers. The English HTML remains readable without JavaScript.
+The Publications view includes a short summary and a schematic figure for each of the three papers. The English HTML remains readable without JavaScript.
 
-`assets/publications/` contains the five 1920 × 1280 WebP figures (about 580 KB total). Images load lazily with reserved dimensions and open at full size in a new tab. The figures are drawn in code (three.js and SVG) in the site palette; their source is in `figures/`, one HTML page per figure. To change a figure, edit its page, then run `npm install` and `node render.cjs` in `figures/` with Google Chrome installed; the script writes the WebP files into `assets/publications/`. Then change the `?v=` value on the image URLs in `index.html` so browsers fetch the new version. `manifest.json` lists what each figure shows and the paper it was drawn from. Figures explain methods; they are not paper figures or experimental results, and the MRI slice and teeth are procedural, not patient data. NativeRefine was read from the author's ICLR 2027 manuscript for OpenReview `K13vPKlzLo`, MapPano3D was read from the author's local final manuscript while its HAL record was pending, and the other three full papers were read from HAL.
+`assets/publications/` contains the three WebP figures (about 215 KB total). Images load lazily with reserved dimensions and open at full size in a new tab. The NativeRefine and MapPano3D figures are drawn in code (three.js and SVG) in the site palette; their source is in `figures/`, one HTML page per figure. To change one, edit its page, then run `npm install` and `node render.cjs` in `figures/` with Google Chrome installed; the script writes the WebP files into `assets/publications/`. Then change the `?v=` value on the image URLs in `index.html` so browsers fetch the new version. The tooth reconstruction figure is an AI-generated concept illustration. `manifest.json` lists what each figure shows, the paper it is based on and, for the AI-generated one, the full prompt. Figures explain methods; they are not paper figures or experimental results.
 
 ## Page navigation
 

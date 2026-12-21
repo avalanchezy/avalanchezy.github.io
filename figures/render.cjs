@@ -1,12 +1,12 @@
 // Renders the publication figures into ../assets/publications/<name>.webp (1920 × 1280).
-// Usage: npm install && node render.cjs [name ...]   (default: all five)
+// Usage: npm install && node render.cjs [name ...]   (default: both)
 // Needs Google Chrome installed; three.js and the fonts are loaded from CDNs.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { chromium } = require('playwright-core');
 
-const FIGURES = ['nativerefine', 'mappano3d', 'registration', 'tooth-reconstruction', 'ms-segmentation'];
+const FIGURES = ['nativerefine', 'mappano3d'];
 const OUT = path.join(__dirname, '..', 'assets', 'publications');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 

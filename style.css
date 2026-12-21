@@ -217,12 +217,6 @@ body.photo-open { overflow: hidden; }
 .publication-content { min-width: 0; }
 .publication-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-bottom: 11px; }
 .presentation-badge { padding: 2px 8px; border: 1px solid var(--line); border-radius: 20px; color: var(--green); font-size: 10px; font-weight: 600; line-height: 1.6; }
-.challenge-award { display: flex; align-items: center; gap: 14px; padding: 15px 18px; margin-bottom: 20px; border-left: 3px solid #ad802a; border-radius: 0 4px 4px 0; background: #eee2b8; color: #624719; }
-.challenge-award svg { width: 30px; height: 36px; flex-shrink: 0; }
-.challenge-award strong { display: inline-block; margin-right: 13px; font-size: 21px; font-weight: 650; letter-spacing: -.025em; line-height: 1.4; }
-.challenge-award span { display: inline-block; font-size: 11px; font-weight: 550; }
-.challenge-award small { display: block; margin-top: 2px; font-size: 10px; }
-body.dark .challenge-award { background: #413d28; color: #efdaa3; border-color: #c7a45a; }
 .publication-winner .publication-number { color: #9b742d; }
 body.dark .publication-winner .publication-number { color: #e3c27d; }
 .publication-venue { font-size: 9px; text-transform: uppercase; letter-spacing: .045em; color: var(--green); font-weight: 700; }
@@ -455,8 +449,6 @@ body.dark .spiruline-logo-dark { display: block; }
   .experience-card:last-child { flex-direction: column; align-items: stretch; gap: 18px; }
   .experience-card h3 { font-size: 27px; margin-top: 18px; }
   .experience-description { margin-top: 15px; }
-  .challenge-award { padding: 12px; gap: 10px; }
-  .challenge-award strong { display: block; margin-right: 0; }
   .talks-section { margin-top: 42px; }
   .talks-section > h3 { font-size: 25px; }
   .keynote-card { grid-template-columns: 1fr; gap: 22px; padding: 22px; }
