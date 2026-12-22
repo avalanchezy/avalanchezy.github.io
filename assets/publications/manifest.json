@@ -14,7 +14,7 @@
     {
       "file": "mappano3d.webp",
       "figure": "figures/mappano3d.html",
-      "paper": "https://hal.science/view/index/docid/5774047",
+      "paper": "https://openaccess.thecvf.com/content/ACCV2026/html/Zhu_MapPano3D_Map-Guided_Large-Scale_Urban_Reconstruction_from_Panoramic_Videos_ACCV_2026_paper.html",
       "shows": "Local 3D chunks reconstructed from panoramic video sit on a 2D road map. A misplaced chunk is moved into its slot on the road by a planar yaw, shift and scale correction."
     },
     {
