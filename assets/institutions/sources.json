@@ -74,6 +74,15 @@
       "assetUrl": "https://www.spirulinedejulie.com/wp-content/themes/spiru/assets/img/logo-white.png",
       "retrieved": "2026-10-05",
       "modified": false
+    },
+    {
+      "institution": "Shenzhen University of Advanced Technology",
+      "file": "assets/institutions/suat.png",
+      "sourcePage": "https://www.suat-sz.edu.cn/en/",
+      "assetUrl": "https://www.suat-sz.edu.cn/en/images/logo.png",
+      "sha256": "7eb9282238ae48ac7fed16be389cb4a9667b5e8431a091717dfea6cf0a88d33f",
+      "retrieved": "2026-12-22",
+      "modified": false
     }
   ]
 }

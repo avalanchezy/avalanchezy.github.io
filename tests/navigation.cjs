@@ -19,6 +19,12 @@ async function main() {
                 if (width < 1001) await page.locator('.mobile-menu-btn').click();
                 await page.locator(`.nav-links [data-i18n="${key}"]`).click();
             };
+            // On a tall window the page can end before the section reaches the top.
+            const landedOn = id => page.evaluate(id => {
+                const top = document.getElementById(id).getBoundingClientRect().top;
+                const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+                return top < 200 || (atEnd && top < window.innerHeight / 2);
+            }, id);
             await page.goto(base, { waitUntil: 'networkidle' });
             assert.equal(await page.locator('#home').isVisible(), true);
             assert.equal(await page.locator('#about').isVisible(), false, 'Home must not stack the other pages below it');
@@ -82,9 +88,9 @@ async function main() {
             assert.equal(await page.locator('#life').isVisible(), true);
             assert.equal(await page.locator('#about').isVisible(), true);
             assert.equal(new URL(page.url()).hash, '#life');
-            assert.ok((await page.locator('#life').boundingBox()).y < 200, 'A gallery deep link must still land on the gallery');
+            assert.ok(await landedOn('life'), 'A gallery deep link must still land on the gallery');
             await page.reload({ waitUntil: 'networkidle' });
-            assert.ok((await page.locator('#life').boundingBox()).y < 200);
+            assert.ok(await landedOn('life'));
             await navigate('navAbout');
             assert.equal(new URL(page.url()).hash, '', 'The page tab must clear an old subsection destination');
             assert.equal(await page.evaluate(() => window.scrollY), 0);
